@@ -1,6 +1,6 @@
 # 🏨 Otel Rezervasyon ve Konaklama Yönetim Sistemi
 
-Bir otelin **oda, oda tipi, misafir, rezervasyon, konaklama, ödeme, ek hizmet ve personel** süreçlerini yöneten bir sistemdir. Proje; ilişkisel veritabanı tasarımı, normalizasyon, çok tablolu SQL, tarih aralığı kontrolü, **TRIGGER, STORED PROCEDURE, VIEW, TRANSACTION** ve **indeksleme** kavramlarını uygulamalı öğrenmek amacıyla geliştirilmektedir. Veritabanının üzerine REST API ve kullanıcı arayüzü eklenecektir.
+Bir otelin **oda, oda tipi, misafir, rezervasyon, konaklama, ödeme, ek hizmet ve personel** süreçlerini yöneten bir sistemdir. Proje; ilişkisel veritabanı tasarımı, normalizasyon, çok tablolu SQL, tarih aralığı kontrolü, **TRIGGER, STORED PROCEDURE, VIEW, TRANSACTION** ve **indeksleme** kavramlarını uygulamalı öğrenmek amacıyla geliştirilmektedir. Veritabanının üzerine **Spring Boot ile REST API** ve kullanıcı arayüzü eklenecektir.
 
 ---
 
@@ -9,7 +9,7 @@ Bir otelin **oda, oda tipi, misafir, rezervasyon, konaklama, ödeme, ek hizmet v
 **Grup No:** 21
 
 | Ad Soyad | Öğrenci No |
-|---|---|---|
+|---|---|
 | Sude Nur KARADAĞ | 455126 |
 | Sahil Deniz SEZGİN | 455094 |
 
@@ -20,20 +20,24 @@ Bir otelin **oda, oda tipi, misafir, rezervasyon, konaklama, ödeme, ek hizmet v
 | Katman | Teknoloji |
 |---|---|
 | Veritabanı | **MySQL 8.x** |
-| Backend | **Node.js** + Express |
-| Veritabanı sürücüsü | `mysql2` (stored procedure / view çağrıları için ham SQL) |
-| Kimlik doğrulama | JWT (`jsonwebtoken`) + `bcrypt` |
-| API dokümantasyonu | Swagger (`swagger-ui-express`) + Postman koleksiyonu |
+| Backend | **Java 17+** + **Spring Boot 3.x** (Spring Web) |
+| Derleme / bağımlılık yönetimi | **Maven** (Maven Wrapper ile) |
+| Veri erişimi | **Spring Data JPA (Hibernate)** + `JdbcTemplate` / `StoredProcedureQuery` (stored procedure ve view çağrıları için) |
+| Veritabanı sürücüsü | `mysql-connector-j` |
+| Kimlik doğrulama / yetkilendirme | **Spring Security** + JWT (`jjwt`) + `BCryptPasswordEncoder` |
+| Doğrulama | Spring Validation (`jakarta.validation`) |
+| API dokümantasyonu | **springdoc-openapi** (Swagger UI) + Postman koleksiyonu |
+| Test | JUnit 5 + Spring Boot Test + MockMvc |
 | Frontend | HTML / CSS / JavaScript (veya React) |
 
 ---
 
 ## 📌 En Önemli İş Kuralları
 
-1. **Aynı oda, çakışan tarihlerde iki kez rezerve edilemez.** Bu kural yalnızca uygulama kodunda değil, **veritabanı seviyesinde (TRIGGER + kontrol prosedürü)** uygulanır.
+1. **Aynı oda, çakışan tarihlerde iki kez rezerve edilemez.** Bu kural yalnızca uygulama kodunda değil, **veritabanı seviyesinde (TRIGGER + kontrol prosedürü)** uygulanır. Trigger'ın fırlattığı `SQLSTATE '45000'` hatası Spring tarafında yakalanır ve `409 Conflict` olarak döndürülür.
    Çakışma koşulu: `yeniGiris < mevcutCikis AND yeniCikis > mevcutGiris`
 2. **Oda fiyatı sezona göre değişir.** Toplam tutar = *her gecenin sezon fiyatının toplamı* + ek hizmetler.
-3. **Check-out tek bir transaction içinde** yapılır; herhangi bir adım başarısız olursa `ROLLBACK`.
+3. **Check-out tek bir transaction içinde** yapılır; herhangi bir adım başarısız olursa `ROLLBACK`. Servis katmanında `@Transactional` ile sarmalanır, veritabanı tarafında `sp_checkout` prosedürü ile çağrılır.
 
 ---
 
@@ -52,7 +56,7 @@ En az **3NF**'e uygun, **13 tablo**:
 | 7 | `Rezervasyon` | Misafir, oda, giriş-çıkış tarihi, durum |
 | 8 | `Konaklama` | Check-in / check-out kayıtları |
 | 9 | `EkHizmet` | Kahvaltı, spa, çamaşır vb. ve birim fiyatı |
-| 10 | `KonaklamaHizmeti` | Konaklama ↔ ek hizmet (adet, tarih) |
+| 10 | `KonaklamaHizmeti` | Konaklama ↔️ ek hizmet (adet, tarih) |
 | 11 | `Odeme` | Ödeme tutarı, yöntemi, tarihi |
 | 12 | `TemizlikKaydi` | Oda temizlik geçmişi, temizleyen personel |
 | 13 | `IslemLog` | Rezervasyon ve ödeme değişiklik günlüğü |
@@ -96,12 +100,24 @@ En az **20 oda, 50 misafir, 200 rezervasyon** → [`database/04_seed.sql`](datab
 
 ---
 
-## 🔌 Backend (REST API)
+## 🔌 Backend (Spring Boot REST API)
 
-**Katmanlı mimari:** `Entity/Model → Repository → Service → Controller`
+**Katmanlı mimari:** `Entity → Repository → Service → Controller` (+ `DTO`, `Security`, `Exception` katmanları)
 
-- JWT tabanlı kimlik doğrulama, **rol bazlı yetkilendirme** (`misafir`, `resepsiyon`, `yonetici`)
-- Stored procedure ve view'lar **API üzerinden çağrılır** (`CALL sp_...`, `SELECT * FROM vw_...`)
+| Katman | Sorumluluk | Spring karşılığı |
+|---|---|---|
+| **Entity** | Tabloların JPA modelleri | `@Entity`, `@Table`, `@ManyToOne`, `@OneToMany` |
+| **Repository** | Veri erişimi, stored procedure ve view çağrıları | `JpaRepository`, `@Query(nativeQuery = true)`, `@Procedure`, `JdbcTemplate` |
+| **Service** | İş mantığı, transaction yönetimi | `@Service`, `@Transactional` |
+| **Controller** | REST endpoint'leri, giriş doğrulama | `@RestController`, `@RequestMapping`, `@Valid` |
+| **DTO** | İstek / yanıt nesneleri (Entity dışarı sızdırılmaz) | `record` veya POJO + `jakarta.validation` |
+| **Security** | JWT filtresi, rol kontrolü | `SecurityFilterChain`, `OncePerRequestFilter`, `@PreAuthorize` |
+| **Exception** | Merkezi hata yönetimi | `@RestControllerAdvice`, `@ExceptionHandler` |
+
+- **JWT tabanlı kimlik doğrulama**, **rol bazlı yetkilendirme** (`ROLE_MISAFIR`, `ROLE_RESEPSIYON`, `ROLE_YONETICI`) — `@PreAuthorize("hasRole('RESEPSIYON')")` ile metot seviyesinde
+- Stored procedure ve view'lar **API üzerinden çağrılır** (`CALL sp_...` → `StoredProcedureQuery` / `@Procedure`, `SELECT * FROM vw_...` → native query / `JdbcTemplate`)
+- Trigger hataları (`SQLSTATE 45000`) `GlobalExceptionHandler` içinde yakalanıp anlamlı HTTP yanıtına (`409 Conflict`) çevrilir
+- Şifreler `BCryptPasswordEncoder` ile saklanır
 - GET / POST / PUT / DELETE desteği
 
 ### Örnek Endpoint Planı
@@ -112,12 +128,12 @@ En az **20 oda, 50 misafir, 200 rezervasyon** → [`database/04_seed.sql`](datab
 | POST | `/api/auth/login` | herkes | Giriş, JWT döner |
 | GET | `/api/odalar/bos?giris=&cikis=&tip=` | misafir+ | `sp_bos_odalar` |
 | POST | `/api/rezervasyonlar` | misafir+ | Rezervasyon oluştur (trigger kontrolü) |
-| DELETE | `/api/rezervasyonlar/:id` | misafir+ | Rezervasyon iptali |
+| DELETE | `/api/rezervasyonlar/{id}` | misafir+ | Rezervasyon iptali |
 | GET | `/api/rezervasyonlar/gecmis` | misafir | Geçmiş konaklamalar |
 | GET | `/api/resepsiyon/bugun` | resepsiyon | `vw_bugun_giris_cikis` |
 | POST | `/api/konaklamalar/checkin` | resepsiyon | Check-in |
-| POST | `/api/konaklamalar/:id/checkout` | resepsiyon | Transaction'lı check-out |
-| POST | `/api/konaklamalar/:id/hizmet` | resepsiyon | Ek hizmet ekle |
+| POST | `/api/konaklamalar/{id}/checkout` | resepsiyon | Transaction'lı check-out (`@Transactional` + `sp_checkout`) |
+| POST | `/api/konaklamalar/{id}/hizmet` | resepsiyon | Ek hizmet ekle |
 | POST | `/api/odemeler` | resepsiyon | Ödeme al |
 | GET | `/api/odalar/durum` | resepsiyon+ | `vw_oda_durum` |
 | CRUD | `/api/yonetici/odalar`, `/oda-tipleri`, `/sezon-fiyatlari`, `/ek-hizmetler`, `/personel` | yonetici | Yönetim paneli |
@@ -130,6 +146,8 @@ En az **20 oda, 50 misafir, 200 rezervasyon** → [`database/04_seed.sql`](datab
 - **Misafir:** kayıt/giriş, boş oda arama, rezervasyon yapma/iptal, geçmiş konaklamalar
 - **Resepsiyon:** günlük giriş/çıkış listesi, check-in / check-out, ek hizmet, ödeme
 - **Yönetici:** oda, oda tipi, sezon fiyatı, ek hizmet, personel CRUD + aylık rapor
+
+> Frontend, Spring Boot API'sine çağrı yapacağı için backend'de CORS yapılandırması (`WebMvcConfigurer` veya `CorsConfigurationSource`) yer alır.
 
 ---
 
@@ -145,16 +163,24 @@ otel-yonetim-sistemi/
 │   ├── 04_seed.sql            # Örnek veri
 │   └── 05_index_test.sql      # İndeks karşılaştırması
 ├── backend/
-│   ├── src/
-│   │   ├── config/
-│   │   ├── models/            # Entity
-│   │   ├── repositories/
-│   │   ├── services/
-│   │   ├── controllers/
-│   │   ├── middlewares/       # JWT, rol kontrolü
-│   │   └── routes/
-│   ├── .env.example
-│   └── package.json
+│   ├── pom.xml
+│   ├── mvnw / mvnw.cmd
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/otel/yonetim/
+│       │   │   ├── OtelYonetimApplication.java
+│       │   │   ├── config/        # CORS, OpenAPI (Swagger) ayarları
+│       │   │   ├── entity/        # JPA Entity (Oda, Rezervasyon, ...)
+│       │   │   ├── dto/           # İstek / yanıt nesneleri
+│       │   │   ├── repository/    # JpaRepository, SP / view çağrıları
+│       │   │   ├── service/       # İş mantığı, @Transactional
+│       │   │   ├── controller/    # REST controller'lar
+│       │   │   ├── security/      # JWT filtresi, SecurityConfig, rol kontrolü
+│       │   │   └── exception/     # GlobalExceptionHandler, özel hata sınıfları
+│       │   └── resources/
+│       │       ├── application.yml
+│       │       └── application-example.yml
+│       └── test/java/com/otel/yonetim/   # JUnit 5 + MockMvc testleri
 ├── frontend/
 ├── docs/
 │   ├── er-diyagrami.png
@@ -168,7 +194,8 @@ otel-yonetim-sistemi/
 ## 🚀 Kurulum
 
 ### Gereksinimler
-- Node.js 18+
+- JDK 17+
+- Maven 3.9+ (veya projedeki Maven Wrapper: `./mvnw`)
 - MySQL 8+
 
 ### Adımlar
@@ -185,25 +212,44 @@ mysql -u root -p otel_db < database/02_triggers.sql
 mysql -u root -p otel_db < database/03_procedures_views.sql
 mysql -u root -p otel_db < database/04_seed.sql
 
-# 3. Backend
+# 3. Backend (Spring Boot)
 cd backend
-cp .env.example .env     # DB bilgilerini ve JWT_SECRET'ı düzenle
-npm install
-npm run dev
+cp src/main/resources/application-example.yml src/main/resources/application.yml
+# application.yml içindeki DB bilgilerini ve jwt.secret değerini düzenle
+./mvnw spring-boot:run
 ```
 
-**`.env.example`**
-```
-PORT=3000
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=
-DB_NAME=otel_db
-JWT_SECRET=degistir_beni
-JWT_EXPIRES_IN=1d
+**`application-example.yml`**
+```yaml
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/otel_db?useSSL=false&serverTimezone=Europe/Istanbul&characterEncoding=UTF-8
+    username: root
+    password: ""
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate      # Şema SQL betikleriyle yönetilir, Hibernate dokunmaz
+    show-sql: false
+    open-in-view: false
+
+jwt:
+  secret: degistir_beni_en_az_32_karakterlik_gizli_anahtar
+  expiration-ms: 86400000     # 1 gün
+
+springdoc:
+  swagger-ui:
+    path: /api-docs
 ```
 
-Swagger arayüzü: `http://localhost:3000/api-docs`
+> ⚠️ `application.yml` gizli bilgiler içerdiği için `.gitignore`'a eklenmelidir; depoya yalnızca `application-example.yml` konur.
+
+Swagger arayüzü: `http://localhost:8080/api-docs`
+
+Testleri çalıştırmak için: `./mvnw test`
 
 ---
 
@@ -211,7 +257,7 @@ Swagger arayüzü: `http://localhost:3000/api-docs`
 
 - [ ] Postman / Swagger koleksiyonu
 - [ ] Tanıtım videosu (YouTube) — şunlar gösterilecek:
-  - [ ] Çakışan rezervasyon denemesi (trigger hatası)
+  - [ ] Çakışan rezervasyon denemesi (trigger hatası → `409 Conflict`)
   - [ ] Başarısız check-out'ta ROLLBACK
   - [ ] Trigger'ların çalışması (oda durumu, IslemLog)
 - [ ] SQL betiği (tablolar + trigger + prosedür + view + örnek veri)
@@ -225,7 +271,7 @@ Swagger arayüzü: `http://localhost:3000/api-docs`
 
 - [x] Repo açıldı
 - [x] hknaydin collaborator olarak davet edildi
-- [ ] ER diyagramı
+- [x] ER diyagramı
 - [ ] Tablo DDL'leri
 - [ ] Trigger'lar
 - [ ] Stored procedure'ler
@@ -233,12 +279,12 @@ Swagger arayüzü: `http://localhost:3000/api-docs`
 - [ ] Transaction (check-out)
 - [ ] İndeksleme + süre karşılaştırması
 - [ ] Örnek veri (20 oda / 50 misafir / 200 rezervasyon)
-- [ ] Backend (katmanlı mimari + JWT + roller)
+- [ ] Backend (Spring Boot: Entity → Repository → Service → Controller + Spring Security JWT + roller)
 - [ ] Frontend (misafir / resepsiyon / yönetici)
 - [ ] Rapor ve video
 
 ### ⭐ Ek Puan (+10) — opsiyonel
-- [ ] E-posta bildirimi
+- [ ] E-posta bildirimi (Spring Mail / `JavaMailSender`)
 - [ ] Çoklu otel desteği
 - [ ] Raporların grafikle gösterimi
 
