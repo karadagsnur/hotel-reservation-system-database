@@ -109,8 +109,8 @@ erDiagram
 
     OdaTipi ||--o{ Oda : siniflandirir
     OdaTipi ||--o{ SezonFiyati : fiyatlandirilir
-    Misafir ||--o| Kullanici : hesabi
-    Personel ||--o| Kullanici : hesabi
+    Misafir ||--o| Kullanici : hesap
+    Personel ||--o| Kullanici : hesap
     Misafir ||--o{ Rezervasyon : yapar
     Oda ||--o{ Rezervasyon : ayrilir
     Rezervasyon ||--o| Konaklama : olusturur
