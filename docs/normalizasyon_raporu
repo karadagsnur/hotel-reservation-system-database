@@ -1,7 +1,5 @@
 # Normalizasyon Raporu: Otel Rezervasyon ve Konaklama Yönetim Sistemi
 
-Grup 21 · Sude Nur KARADAĞ (455126) · Sahil Deniz SEZGİN (455094)
-
 ## 1. Normalizasyon nedir ve neden yapılır?
 
 Normalizasyon, veri tekrarını azaltmak ve tutarsızlığı önlemek için tabloları kurallara göre ayırma işlemidir. Üç temel kuralı vardır:
