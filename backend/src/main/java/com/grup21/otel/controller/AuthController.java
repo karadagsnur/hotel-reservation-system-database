@@ -1,6 +1,7 @@
 package com.grup21.otel.controller;
 
 import com.grup21.otel.dto.RegisterRequest;
+import com.grup21.otel.dto.LoginRequest;
 import com.grup21.otel.dto.AuthResponse;
 import com.grup21.otel.service.AuthService;
 
@@ -29,5 +30,14 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(
+            @Valid @RequestBody LoginRequest request) {
+
+        AuthResponse response = authService.login(request);
+
+        return ResponseEntity.ok(response);
     }
 }
