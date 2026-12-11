@@ -39,6 +39,7 @@ CREATE TABLE OdaTipi (
     ad           VARCHAR(50)      NOT NULL,
     kapasite     TINYINT UNSIGNED NOT NULL,
     aciklama     VARCHAR(255)     NULL,
+    temel_fiyat  DECIMAL(10,2)    NOT NULL,
     CONSTRAINT pk_oda_tipi          PRIMARY KEY (oda_tipi_id),
     CONSTRAINT uq_oda_tipi_ad       UNIQUE (ad),
     CONSTRAINT ck_oda_tipi_kapasite CHECK (kapasite BETWEEN 1 AND 10)
@@ -62,6 +63,7 @@ CREATE TABLE Misafir (
     tc_pasaport  VARCHAR(20)  NOT NULL,
     telefon      VARCHAR(20)  NULL,
     email        VARCHAR(100) NOT NULL,
+    dogum_tarihi  DATE         NOT NULL,
     CONSTRAINT pk_misafir             PRIMARY KEY (misafir_id),
     CONSTRAINT uq_misafir_tc_pasaport UNIQUE (tc_pasaport),
     CONSTRAINT uq_misafir_email       UNIQUE (email)
@@ -72,8 +74,9 @@ CREATE TABLE Personel (
     personel_id  INT UNSIGNED NOT NULL AUTO_INCREMENT,
     ad           VARCHAR(50)  NOT NULL,
     soyad        VARCHAR(50)  NOT NULL,
-    gorev        VARCHAR(50)  NOT NULL,
+    gorev             ENUM('resepsiyon','kat_gorevlisi','yonetici') NOT NULL,
     telefon      VARCHAR(20)  NULL,
+    ise_giris_tarihi  DATE         NOT NULL,
     CONSTRAINT pk_personel PRIMARY KEY (personel_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
@@ -156,7 +159,8 @@ CREATE TABLE Rezervasyon (
     oda_id            INT UNSIGNED NOT NULL,
     giris_tarihi      DATE         NOT NULL,
     cikis_tarihi      DATE         NOT NULL,
-    durum             ENUM('onaylandi','konaklamada','tamamlandi','iptal')
+    kisi_sayisi       TINYINT UNSIGNED NOT NULL DEFAULT 1,
+    durum             ENUM('beklemede','onaylandi','konaklamada','tamamlandi','iptal')
                       NOT NULL DEFAULT 'onaylandi',
     olusturma_zamani  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT pk_rezervasyon        PRIMARY KEY (rezervasyon_id),
@@ -172,6 +176,7 @@ CREATE TABLE Rezervasyon (
 CREATE TABLE Konaklama (
     konaklama_id     INT UNSIGNED NOT NULL AUTO_INCREMENT,
     rezervasyon_id   INT UNSIGNED NOT NULL,
+    personel_id      INT UNSIGNED NOT NULL,
     checkin_zamani   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     checkout_zamani  DATETIME     NULL,
     durum            ENUM('devam','tamamlandi') NOT NULL DEFAULT 'devam',
@@ -184,6 +189,7 @@ CREATE TABLE Konaklama (
         (durum = 'tamamlandi' AND checkout_zamani IS NOT NULL)
     ),
     CONSTRAINT fk_konaklama_rezervasyon FOREIGN KEY (rezervasyon_id) REFERENCES Rezervasyon (rezervasyon_id)
+    CONSTRAINT fk_konaklama_personel    FOREIGN KEY (personel_id)    REFERENCES Personel (personel_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 -- 10) KonaklamaHizmeti: Konaklama ile EkHizmet arasındaki çoka-çok ilişkinin
@@ -206,7 +212,7 @@ CREATE TABLE Odeme (
     odeme_id      INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     konaklama_id  INT UNSIGNED  NOT NULL,
     tutar         DECIMAL(10,2) NOT NULL,
-    yontem        ENUM('nakit','kredi_karti','havale') NOT NULL,
+    yontem        ENUM('nakit','kart','havale') NOT NULL,
     tarih         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT pk_odeme        PRIMARY KEY (odeme_id),
     CONSTRAINT ck_odeme_tutar  CHECK (tutar > 0),
@@ -225,6 +231,7 @@ CREATE TABLE TemizlikKaydi (
     personel_id      INT UNSIGNED NOT NULL,
     temizlik_zamani  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     notlar           VARCHAR(255) NULL,
+    durum            ENUM('bekliyor','tamamlandi') NOT NULL DEFAULT 'tamamlandi',
     CONSTRAINT pk_temizlik_kaydi  PRIMARY KEY (temizlik_id),
     CONSTRAINT fk_temizlik_oda     FOREIGN KEY (oda_id)      REFERENCES Oda (oda_id),
     CONSTRAINT fk_temizlik_personel FOREIGN KEY (personel_id) REFERENCES Personel (personel_id),
