@@ -47,18 +47,18 @@ En az **3NF**'e uygun, **13 tablo**:
 
 | # | Tablo | Açıklama |
 |---|---|---|
-| 1 | `OdaTipi` | Tek/çift/suit vb., kapasite, açıklama |
+| 1 | `OdaTipi` | Standart/deluxe/suit, kapasite, açıklama, temel fiyat |
 | 2 | `Oda` | Oda numarası, kat, oda tipi, durum (müsait / dolu / temizlikte / bakımda) |
 | 3 | `SezonFiyati` | Oda tipine göre sezon başlangıç-bitiş ve gecelik fiyat |
-| 4 | `Misafir` | Ad, soyad, TC/pasaport, telefon, e-posta |
+| 4 | `Misafir` | Ad, soyad, TC/pasaport, telefon, e-posta, doğum tarihi |
 | 5 | `Kullanici` | Giriş bilgileri, rol (misafir / resepsiyon / yönetici) |
-| 6 | `Personel` | Otel çalışanları |
-| 7 | `Rezervasyon` | Misafir, oda, giriş-çıkış tarihi, durum |
-| 8 | `Konaklama` | Check-in / check-out kayıtları |
-| 9 | `EkHizmet` | Kahvaltı, spa, çamaşır vb. ve birim fiyatı |
+| 6 | `Personel` | Ad, soyad, görev, işe giriş tarihi |
+| 7 | `Rezervasyon` | Misafir, oda, giriş-çıkış tarihi, kişi sayısı, durum (beklemede / onaylandı / konaklamada / tamamlandı / iptal), oluşturma zamanı |
+| 8 | `Konaklama` | Check-in / check-out zamanı, işlemi yapan personel |
+| 9 | `EkHizmet` | Kahvaltı, spa, çamaşır, otopark, oda servisi vb. ve birim fiyatı |
 | 10 | `KonaklamaHizmeti` | Konaklama ↔️ ek hizmet (adet, tarih) |
 | 11 | `Odeme` | Ödeme tutarı, yöntemi, tarihi |
-| 12 | `TemizlikKaydi` | Oda temizlik geçmişi, temizleyen personel |
+| 12 | `TemizlikKaydi` | Oda, personel, tarih, durum |
 | 13 | `IslemLog` | Rezervasyon ve ödeme değişiklik günlüğü |
 
 📐 **ER Diyagramı:** [`docs/er-diyagrami.png`](docs/er-diyagrami.png) *(eklenecek)*
