@@ -8,7 +8,11 @@
 --   * SezonFiyati'nda baslangic ve bitis ikisi de DAHİLDİR
 --   * Silme işlemlerinde varsayılan RESTRICT: bağlı kaydı olan satır silinemez
 -- =====================================================================
+CREATE DATABASE IF NOT EXISTS otel_rezervasyon
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_turkish_ci;
 
+USE otel_rezervasyon;
 SET NAMES utf8mb4;
 
 -- Yeniden çalıştırılabilsin diye önce tabloları (bağımlıdan bağımsıza) sil
