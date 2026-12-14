@@ -1,4 +1,5 @@
 -- bos odalar prosedur
+USE otel_rezervasyon;
 
 SET NAMES utf8mb4;
 DELIMITER $$
