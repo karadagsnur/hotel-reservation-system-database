@@ -61,7 +61,7 @@ En az **3NF**'e uygun, **13 tablo**:
 | 12 | `TemizlikKaydi` | Oda, personel, tarih, durum |
 | 13 | `IslemLog` | Rezervasyon ve ödeme değişiklik günlüğü |
 
-📐 **ER Diyagramı:** [`docs/er-diyagrami.png`](docs/er-diyagrami.png) *(eklenecek)*
+📐 📐 **ER Diyagramı:** [`docs/erdiagramhotel.md`](docs/erdiagramhotel.md)
 
 ---
 
