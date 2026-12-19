@@ -206,11 +206,14 @@ git clone <repo-url>
 cd otel-yonetim-sistemi
 
 # 2. Veritabanını oluştur
-mysql -u root -p -e "CREATE DATABASE otel_db CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;"
-mysql -u root -p otel_db < database/01_schema.sql
-mysql -u root -p otel_db < database/02_triggers.sql
-mysql -u root -p otel_db < database/03_procedures_views.sql
-mysql -u root -p otel_db < database/04_seed.sql
+mysql -u root -p < database/hotel_schema.sql
+mysql -u root -p < database/triggers.sql
+mysql -u root -p < database/procedure_bosodalar.sql
+mysql -u root -p < database/procedure_sp_konaklama_toplam_tutar.sql
+mysql -u root -p < database/sp_aylik_rapor_procedures.sql
+mysql -u root -p < database/procedure_sp_checkout.sql
+mysql -u root -p < database/views.sql
+mysql -u root -p < database/seed.sql
 
 # 3. Backend (Spring Boot)
 cd backend
