@@ -1,4 +1,4 @@
---aylık rapor proseduru
+-- aylık rapor proseduru
 USE otel_rezervasyon;
 SET NAMES utf8mb4;
 
@@ -42,12 +42,10 @@ BEGIN
     -- 3. Ayin toplam gun sayisi
     SET v_gun = DATEDIFF(v_ay_son, v_ay_bas);
 
-    -- 4. Bakimda olmayan aktif odalari say
+    -- 4. Tum odalari say
     SELECT COUNT(*)
       INTO v_oda
-      FROM Oda
-     WHERE durum IS NOT NULL
-       AND durum <> 'bakimda';
+      FROM Oda;
 
     -- 5. Toplam oda-gece kapasitesi
     SET v_toplam = v_gun * v_oda;
@@ -74,15 +72,11 @@ BEGIN
             JOIN gunler g
               ON g.gece >= r.giris_tarihi
              AND g.gece < r.cikis_tarihi
-            JOIN Oda o
-              ON o.oda_id = r.oda_id
            WHERE r.durum IN (
                'onaylandi',
                'konaklamada',
                'tamamlandi'
            )
-             AND o.durum IS NOT NULL
-             AND o.durum <> 'bakimda'
       ) AS dolu_geceler;
 
     -- 7. Ay icinde alinan toplam odemeler
