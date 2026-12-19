@@ -3,14 +3,15 @@ erDiagram
 
     OdaTipi {
         INT oda_tipi_id PK
-        VARCHAR ad
+        VARCHAR ad UK
         TINYINT kapasite
         VARCHAR aciklama
+        DECIMAL temel_fiyat
     }
 
     EkHizmet {
         INT hizmet_id PK
-        VARCHAR ad
+        VARCHAR ad UK
         DECIMAL birim_fiyat
     }
 
@@ -19,6 +20,7 @@ erDiagram
         VARCHAR ad
         VARCHAR soyad
         VARCHAR tc_pasaport UK
+        DATE dogum_tarihi
         VARCHAR telefon
         VARCHAR email UK
     }
@@ -27,8 +29,9 @@ erDiagram
         INT personel_id PK
         VARCHAR ad
         VARCHAR soyad
-        VARCHAR gorev
+        ENUM gorev
         VARCHAR telefon
+        DATE ise_giris_tarihi
     }
 
     Oda {
@@ -53,14 +56,16 @@ erDiagram
         VARCHAR kullanici_adi UK
         VARCHAR sifre_hash
         ENUM rol
-        INT misafir_id FK
-        INT personel_id FK
+        INT misafir_id FK,UK
+        INT personel_id FK,UK
     }
 
     Rezervasyon {
         INT rezervasyon_id PK
         INT misafir_id FK
         INT oda_id FK
+        TINYINT kisi_sayisi
+        DATETIME olusturma_zamani
         DATE giris_tarihi
         DATE cikis_tarihi
         ENUM durum
@@ -68,7 +73,8 @@ erDiagram
 
     Konaklama {
         INT konaklama_id PK
-        INT rezervasyon_id FK
+        INT rezervasyon_id FK,UK
+        INT personel_id FK
         DATETIME checkin_zamani
         DATETIME checkout_zamani
         ENUM durum
@@ -95,6 +101,7 @@ erDiagram
         INT oda_id FK
         INT personel_id FK
         DATETIME temizlik_zamani
+        ENUM durum
         VARCHAR notlar
     }
 
@@ -102,6 +109,7 @@ erDiagram
         BIGINT log_id PK
         VARCHAR tablo_adi
         INT kayit_id
+        DATETIME islem_zamani
         ENUM islem
         JSON eski_deger
         JSON yeni_deger
@@ -109,8 +117,8 @@ erDiagram
 
     OdaTipi ||--o{ Oda : siniflandirir
     OdaTipi ||--o{ SezonFiyati : fiyatlandirilir
-    Misafir ||--o| Kullanici : hesap
-    Personel ||--o| Kullanici : hesap
+    Misafir |o--o| Kullanici : hesap
+    Personel |o--o| Kullanici : hesap
     Misafir ||--o{ Rezervasyon : yapar
     Oda ||--o{ Rezervasyon : ayrilir
     Rezervasyon ||--o| Konaklama : olusturur
@@ -119,4 +127,5 @@ erDiagram
     Konaklama ||--o{ Odeme : odeme_alir
     Oda ||--o{ TemizlikKaydi : temizlenir
     Personel ||--o{ TemizlikKaydi : gerceklestirir
+    Personel ||--o{ Konaklama : checkin_yapar
 ```
