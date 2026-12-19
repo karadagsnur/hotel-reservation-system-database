@@ -40,6 +40,15 @@ BEGIN
                AND p_giris < r.cikis_tarihi
                AND p_cikis > r.giris_tarihi
        )
+               AND NOT EXISTS (
+            SELECT 1
+              FROM Konaklama k
+              JOIN Rezervasyon r2 ON r2.rezervasyon_id = k.rezervasyon_id
+             WHERE r2.oda_id = o.oda_id
+               AND k.durum = 'devam'
+               AND r2.cikis_tarihi < CURDATE()
+               AND p_giris <= CURDATE()
+       )
      ORDER BY o.oda_no;
 END$$
 
