@@ -46,7 +46,8 @@ CREATE TABLE OdaTipi (
     temel_fiyat  DECIMAL(10,2)    NOT NULL,
     CONSTRAINT pk_oda_tipi          PRIMARY KEY (oda_tipi_id),
     CONSTRAINT uq_oda_tipi_ad       UNIQUE (ad),
-    CONSTRAINT ck_oda_tipi_kapasite CHECK (kapasite BETWEEN 1 AND 10)
+    CONSTRAINT ck_oda_tipi_kapasite CHECK (kapasite BETWEEN 1 AND 10),
+    CONSTRAINT ck_oda_tipi_fiyat    CHECK (temel_fiyat > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 -- 2) EkHizmet: Kahvaltı, spa, çamaşır vb. ve birim fiyatı
@@ -66,7 +67,7 @@ CREATE TABLE Misafir (
     soyad        VARCHAR(50)  NOT NULL,
     tc_pasaport  VARCHAR(20)  NOT NULL,
     telefon      VARCHAR(20)  NULL,
-    email        VARCHAR(100) NOT NULL,
+    email        VARCHAR(100) COLLATE utf8mb4_0900_ai_ci NOT NULL,
     dogum_tarihi  DATE         NOT NULL,
     CONSTRAINT pk_misafir             PRIMARY KEY (misafir_id),
     CONSTRAINT uq_misafir_tc_pasaport UNIQUE (tc_pasaport),
@@ -131,7 +132,7 @@ CREATE TABLE SezonFiyati (
 --    Kural (CHECK): misafir_id ile personel_id'nin tam olarak biri dolu olur.
 CREATE TABLE Kullanici (
     kullanici_id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    kullanici_adi  VARCHAR(100) NOT NULL,
+    kullanici_adi  VARCHAR(100) COLLATE utf8mb4_0900_ai_ci NOT NULL,
     sifre_hash     VARCHAR(255) NOT NULL,
     rol            ENUM('misafir','resepsiyon','yonetici') NOT NULL,
     misafir_id     INT UNSIGNED NULL,
@@ -192,7 +193,7 @@ CREATE TABLE Konaklama (
         OR
         (durum = 'tamamlandi' AND checkout_zamani IS NOT NULL)
     ),
-    CONSTRAINT fk_konaklama_rezervasyon FOREIGN KEY (rezervasyon_id) REFERENCES Rezervasyon (rezervasyon_id)
+    CONSTRAINT fk_konaklama_rezervasyon FOREIGN KEY (rezervasyon_id) REFERENCES Rezervasyon (rezervasyon_id),
     CONSTRAINT fk_konaklama_personel    FOREIGN KEY (personel_id)    REFERENCES Personel (personel_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
