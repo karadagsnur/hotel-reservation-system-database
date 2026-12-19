@@ -229,7 +229,7 @@ server:
 
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/otel_db?useSSL=false&serverTimezone=Europe/Istanbul&characterEncoding=UTF-8
+    url: jdbc:mysql://localhost:3306/otel_rezervasyon?useSSL=false&serverTimezone=Europe/Istanbul&characterEncoding=UTF-8
     username: root
     password: ""
     driver-class-name: com.mysql.cj.jdbc.Driver
