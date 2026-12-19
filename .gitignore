@@ -1,0 +1,14 @@
+# Veritabani sifresi ve JWT anahtari
+application.yml
+application.properties
+
+# Derleme ciktilari
+target/
+
+# Editor dosyalari
+.idea/
+.vscode/
+*.iml
+
+# Mac dosyalari
+.DS_Store
