@@ -75,10 +75,11 @@ BEGIN
       FROM geceler g;
 
     -- Ek hizmet ücretlerini hesapla
-    SELECT COALESCE(SUM(adet * birim_fiyat), 0)
+    SELECT COALESCE(SUM(kh.adet * eh.birim_fiyat), 0)
       INTO v_hizmet
-      FROM KonaklamaHizmeti
-     WHERE konaklama_id = p_konaklama_id;
+      FROM KonaklamaHizmeti kh
+      JOIN EkHizmet eh ON eh.hizmet_id = kh.hizmet_id
+     WHERE kh.konaklama_id = p_konaklama_id;
 
     -- Ödenen toplam tutarı hesapla
     SELECT COALESCE(SUM(tutar), 0)
