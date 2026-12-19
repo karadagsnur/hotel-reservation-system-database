@@ -8,7 +8,9 @@
 --   * Tarih araliklari [giris, cikis): giris dahil, cikis haric.
 --     Cakisma: yeniGiris < mevcutCikis AND yeniCikis > mevcutGiris
 --   * Cakisma kontrolu eszamanli islemlere karsi Oda satiri kilitlenerek
---     ve kilitli okuma (FOR UPDATE) ile yapilir.
+--     (FOR UPDATE) serilestirilir. Tetikleyen tabloyu (Rezervasyon) trigger
+--     icinde FOR UPDATE ile okumak MySQL'de 1442 hatasi verir, kullanilmaz.
+--     Coklu ifadeli islemlerde READ COMMITTED kullanilmasi onerilir.
 --   * IslemLog'a yalnizca gercekten degisen UPDATE'ler yazilir.
 -- ============================================================================
 
@@ -53,15 +55,15 @@ BEGIN
         WHERE oda_id = NEW.oda_id
         FOR UPDATE;
 
-        -- Kilitli okuma: REPEATABLE READ'te eski snapshot yerine
-        -- en son commit edilmis veriyi gorur.
+        -- NOT: Tetikleyen tabloyu (Rezervasyon) burada FOR UPDATE ile okumak
+        -- MySQL'de 1442 hatasi verir; bu yuzden kilit sadece Oda satirinda,
+        -- okuma duz SELECT'tir.
         SELECT COUNT(*) INTO v_cakisma
         FROM Rezervasyon r
         WHERE r.oda_id = NEW.oda_id
           AND r.durum <> 'iptal'
           AND NEW.giris_tarihi < r.cikis_tarihi
-          AND NEW.cikis_tarihi > r.giris_tarihi
-        FOR UPDATE;
+          AND NEW.cikis_tarihi > r.giris_tarihi;
 
         IF v_cakisma > 0 THEN
             SIGNAL SQLSTATE '45000'
@@ -97,8 +99,7 @@ BEGIN
           AND r.rezervasyon_id <> NEW.rezervasyon_id
           AND r.durum <> 'iptal'
           AND NEW.giris_tarihi < r.cikis_tarihi
-          AND NEW.cikis_tarihi > r.giris_tarihi
-        FOR UPDATE;
+          AND NEW.cikis_tarihi > r.giris_tarihi;
 
         IF v_cakisma > 0 THEN
             SIGNAL SQLSTATE '45000'
