@@ -1,5 +1,5 @@
 --aylık rapor proseduru
-USE otel_db;
+USE otel_rezervasyon;
 SET NAMES utf8mb4;
 
 DELIMITER $$
