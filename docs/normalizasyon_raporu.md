@@ -54,12 +54,12 @@ Artık anahtar olmayan sütunlar arasındaki geçişli bağımlılıklar ayıkla
 |---|---|
 | rezervasyon_no → misafir_tc → ad, soyad, telefon, email | **Misafir** tablosu |
 | rezervasyon_no → oda_no → kat, oda_tipi | **Oda** tablosu |
-| oda_tipi → kapasite, açıklama | **OdaTipi** tablosu |
+| oda_tipi → kapasite, açıklama, temel fiyat | **OdaTipi** tablosu |
 | (oda_tipi, tarih aralığı) → gecelik_fiyat | **SezonFiyati** tablosu |
 | konaklama → ödeme tutarı, yöntem, tarih (bir konaklamada birden çok ödeme olabilir) | **Odeme** tablosu |
 | oda → temizleyen personel, temizlik zamanı (geçmiş tutulur) | **TemizlikKaydi** ve **Personel** tabloları |
 
-**Önemli gözlem:** Gecelik fiyat yalnızca oda tipine bağlı değildir. Aynı tipin fiyatı sezona göre de değişir, bu yüzden fiyat (oda_tipi_id, baslangic) ikilisine bağlıdır ve ayrı bir SezonFiyati tablosunda tutulur. Fiyatı Oda tablosuna koysaydık aynı bilgi her odada tekrar ederdi.
+**Önemli gözlem:** Gecelik fiyat yalnızca oda tipine bağlı değildir. Aynı tipin fiyatı sezona göre de değişir, bu yüzden fiyat (oda_tipi_id, baslangic) ikilisine bağlıdır ve ayrı bir SezonFiyati tablosunda tutulur. Fiyatı Oda tablosuna koysaydık aynı bilgi her odada tekrar ederdi. OdaTipi.temel_fiyat ise yalnızca oda tipine bağlıdır ve tanımlı sezon bulunmayan gecelerde kullanılır; bu yüzden OdaTipi tablosunda durması 3NF'ye uygundur.
 
 **Ek ayrımlar:**
 
@@ -70,31 +70,32 @@ Artık anahtar olmayan sütunlar arasındaki geçişli bağımlılıklar ayıkla
 
 | Tablo | Birincil anahtar | Fonksiyonel bağımlılık | Sonuç |
 |---|---|---|---|
-| OdaTipi | oda_tipi_id | oda_tipi_id → ad, kapasite, aciklama (ad aday anahtar) | 3NF |
+| OdaTipi | oda_tipi_id | oda_tipi_id → ad, kapasite, aciklama, temel_fiyat (ad aday anahtar) | 3NF |
 | Oda | oda_id | oda_id → oda_no, kat, oda_tipi_id, durum (oda_no aday anahtar). Kapasite ve fiyat Oda'da yok | 3NF |
 | SezonFiyati | sezon_id | sezon_id → oda_tipi_id, sezon_adi, baslangic, bitis, gecelik_fiyat. (oda_tipi_id, baslangic) aday anahtar | 3NF |
-| Misafir | misafir_id | misafir_id → ad, soyad, tc_pasaport, telefon, email. tc_pasaport ve email aday anahtar | 3NF |
-| Personel | personel_id | personel_id → ad, soyad, gorev, telefon | 3NF |
+| Misafir | misafir_id | misafir_id → ad, soyad, tc_pasaport, telefon, email, dogum_tarihi. tc_pasaport ve email aday anahtar | 3NF |
+| Personel | personel_id | personel_id → ad, soyad, gorev, telefon, ise_giris_tarihi | 3NF |
 | Kullanici | kullanici_id | kullanici_id → kullanici_adi, sifre_hash, rol, misafir_id, personel_id. Kişi bilgisi yok | 3NF |
-| Rezervasyon | rezervasyon_id | rezervasyon_id → misafir_id, oda_id, giris_tarihi, cikis_tarihi, durum, olusturma_zamani | 3NF |
-| Konaklama | konaklama_id | konaklama_id → rezervasyon_id, checkin_zamani, checkout_zamani, durum. Oda rezervasyon üzerinden gelir, tekrar edilmez | 3NF |
+| Rezervasyon | rezervasyon_id | rezervasyon_id → misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum, olusturma_zamani | 3NF |
+| Konaklama | konaklama_id | konaklama_id → rezervasyon_id, personel_id, checkin_zamani, checkout_zamani, durum. rezervasyon_id aday anahtar. Oda rezervasyon üzerinden gelir, tekrar edilmez | 3NF (durum için bölüm 7'ye bak) |
 | EkHizmet | hizmet_id | hizmet_id → ad, birim_fiyat | 3NF |
 | KonaklamaHizmeti | id | id → konaklama_id, hizmet_id, adet, tarih. Aynı hizmet aynı gün birden çok kez alınabildiği için yapay anahtar kullanıldı | 3NF |
 | Odeme | odeme_id | odeme_id → konaklama_id, tutar, yontem, tarih | 3NF |
-| TemizlikKaydi | temizlik_id | temizlik_id → oda_id, personel_id, temizlik_zamani, notlar | 3NF |
+| TemizlikKaydi | temizlik_id | temizlik_id → oda_id, personel_id, temizlik_zamani, notlar, durum | 3NF |
 | IslemLog | log_id | log_id → tablo_adi, kayit_id, islem, eski_deger, yeni_deger, islem_zamani | 3NF (JSON alanları için bölüm 7'ye bak) |
 
-Bütün tablolarda anahtar olmayan her sütun yalnızca birincil anahtara bağlıdır, bu nedenle şema en az 3NF'dir. Aday anahtarların hepsi UNIQUE kısıtıyla veritabanında zorunlu kılınmıştır.
+Bölüm 7'de açıklanan bilinçli istisnalar dışında, anahtar olmayan her sütun yalnızca birincil anahtara bağlıdır; bu nedenle şema 3NF'ye uygun tasarlanmıştır. Aday anahtarlar UNIQUE kısıtıyla veritabanında zorunlu kılınmıştır.
 
 ## 7. Bilinçli tasarım kararları ve istisnalar
 
 1. **Toplam tutar saklanmaz.** Konaklama toplamı (sezon fiyatları + ek hizmetler) türetilmiş bir değerdir. Saklansaydı fiyat ya da hizmet değiştiğinde tutarsızlaşırdı. Bu yüzden sp_konaklama_toplam_tutar prosedürü ile anlık hesaplanır. Odeme.tutar ise gerçekten yapılan ödemeyi gösterir, türetilmiş değil gerçek bir olaydır.
-2. **Oda.durum bilinçli bir denormalizasyondur.** Bir odanın durumu aktif konaklamalardan türetilebilir, ancak “müsait odaları listele” gibi sık sorgular için sütun olarak tutulur ve trg_konaklama_oda_durum trigger'ı ile senkron tutulur. Bu, performans için yapılmış bilinçli bir ödündür.
+2. **Oda.durum bilinçli bir denormalizasyondur.** Bir odanın durumu aktif konaklamalardan türetilebilir, ancak “müsait odaları listele” gibi sık sorgular için sütun olarak tutulur ve trg_konaklama_checkin_oda_dolu, trg_konaklama_checkout_oda_temizlikte ve temizlik trigger'ları ile senkron tutulur. Bu, performans için yapılmış bilinçli bir ödündür.
 3. **IslemLog'daki JSON alanları.** eski_deger ve yeni_deger değişiklik öncesi/sonrası satırın görüntüsünü tutan bir denetim (audit) kaydıdır. Bir günlük tablosu, kaynak tablo silinse bile geçmişi koruması gerektiği için bilerek hiçbir tabloya yabancı anahtarla bağlanmaz.
 4. **Kullanıcı adı ile misafir e-postası ayrı alanlardır.** Misafir.email bir iletişim bilgisidir, Kullanici.kullanici_adi giriş kimliğidir. API kayıt sırasında kullanıcı adını e-posta ile aynı değerle doldurabilir ama iki sütun farklı bir olguyu temsil eder.
 5. **Ek hizmet fiyatı geçmişi.** KonaklamaHizmeti'nde o günkü fiyat saklanmıyor, bu yüzden EkHizmet.birim_fiyat sonradan değişirse eski konaklamaların tutarı da değişir. İhtiyaç olursa KonaklamaHizmeti'ne uygulanan_fiyat sütunu eklenebilir. Bu sütun 3NF'yi bozmaz, çünkü değer yalnızca hizmete değil o günkü satışa bağlıdır.
-6. **Normalizasyonla çözülemeyen kurallar.** İki rezervasyonun tarih çakışması ve aynı oda tipi için sezon aralıklarının çakışması şema yapısıyla ifade edilemez. Bunlar iş kuralıdır ve trigger ile (trg_rezervasyon_cakisma_ins ve _upd) veritabanı seviyesinde korunur.
+6. **Normalizasyonla çözülemeyen kurallar.** İki rezervasyonun tarih çakışması ve aynı oda tipi için sezon aralıklarının çakışması şema yapısıyla ifade edilemez. Bunlar iş kuralıdır ve trigger'lar ile (trg_rezervasyon_cakisma_onle_insert / _update ve trg_sezon_cakisma_insert / _update) veritabanı seviyesinde korunur.
+7. **Konaklama.durum bilinçli bir tekrardır.** Çıkış zamanı boşsa konaklama devam ediyor, doluysa tamamlanmış demektir; yani durum, checkout_zamani sütunundan da anlaşılabilir. Sorguları kolaylaştırmak için ayrıca tutulur. İkisinin çelişmesi ck_konaklama_durum CHECK kısıtıyla engellenir.
 
 ## 8. Sonuç
 
-OtelKayit adlı tek tablo, sırasıyla 1NF, 2NF ve 3NF adımlarından geçirilerek 13 tabloya ayrılmıştır. Her olgu tek bir yerde tutulur: misafir bilgisi Misafir'de, oda tipi özellikleri OdaTipi'nde, sezon fiyatı SezonFiyati'nda. Böylece ekleme, güncelleme ve silme anomalileri ortadan kalkar. İlişkiler yabancı anahtarlarla, kurallar CHECK, UNIQUE ve trigger'larla veritabanı seviyesinde korunur. ER diyagramı docs/er-diyagrami.png, tablo tanımları database/01_schema.sql dosyasındadır.
+OtelKayit adlı tek tablo, sırasıyla 1NF, 2NF ve 3NF adımlarından geçirilerek 13 tabloya ayrılmıştır. Her olgu tek bir yerde tutulur: misafir bilgisi Misafir'de, oda tipi özellikleri OdaTipi'nde, sezon fiyatı SezonFiyati'nda. Böylece ekleme, güncelleme ve silme anomalileri ortadan kalkar. İlişkiler yabancı anahtarlarla, kurallar CHECK, UNIQUE ve trigger'larla veritabanı seviyesinde korunur. ER diyagramı docs/erdiagramhotel.md, tablo tanımları database/hotel_schema.sql dosyasındadır.
