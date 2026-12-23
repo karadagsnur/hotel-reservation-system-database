@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otel Sistemi - Kayıt Ol</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <h2 class="text-center" style="margin-bottom: 1.5rem;">Yeni Misafir Kaydı</h2>
+        <div id="alertBox" class="alert"></div>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="ad">Ad</label>
+                <input type="text" id="ad" required>
+            </div>
+            <div class="form-group">
+                <label for="soyad">Soyad</label>
+                <input type="text" id="soyad" required>
+            </div>
+            <div class="form-group">
+                <label for="email">E-posta</label>
+                <input type="email" id="email" required placeholder="ornek@otel.com">
+            </div>
+            <div class="form-group">
+                <label for="telefon">Telefon</label>
+                <input type="text" id="telefon" required placeholder="05xx xxx xx xx">
+            </div>
+            <div class="form-group">
+                <label for="sifre">Şifre</label>
+                <input type="password" id="sifre" required minlength="6">
+            </div>
+            <button type="submit" class="btn btn-full">Kayıt Ol</button>
+        </form>
+
+        <p class="text-center mt-1" style="font-size: 0.9rem;">
+            Zaten hesabınız var mı? <a href="index.html">Giriş Yap</a>
+        </p>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.getElementById("registerForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            mesajGizle("alertBox");
+
+            const payload = {
+                ad: document.getElementById("ad").value.trim(),
+                soyad: document.getElementById("soyad").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                telefon: document.getElementById("telefon").value.trim(),
+                sifre: document.getElementById("sifre").value
+            };
+
+            try {
+                const data = await apiIstek("/api/auth/register", "POST", payload);
+                mesajGoster("alertBox", "Kayıt başarılı! Yönlendiriliyorsunuz...", "success");
+                if (data && data.token) {
+                    oturumKaydet(data);
+                    setTimeout(() => roleGoreYonlendir(data.rol), 800);
+                } else {
+                    setTimeout(() => window.location.href = "index.html", 1200);
+                }
+            } catch (err) {
+                mesajGoster("alertBox", err.message, "error");
+            }
+        });
+    </script>
+</body>
+</html>
