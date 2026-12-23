@@ -14,23 +14,35 @@
         <form id="registerForm">
             <div class="form-group">
                 <label for="ad">Ad</label>
-                <input type="text" id="ad" required>
+                <input type="text" id="ad" required maxlength="50">
             </div>
             <div class="form-group">
                 <label for="soyad">Soyad</label>
-                <input type="text" id="soyad" required>
+                <input type="text" id="soyad" required maxlength="50">
             </div>
             <div class="form-group">
-                <label for="email">E-posta</label>
-                <input type="email" id="email" required placeholder="ornek@otel.com">
+                <label for="tcPasaport">TC / Pasaport No</label>
+                <input type="text" id="tcPasaport" required maxlength="20">
             </div>
             <div class="form-group">
                 <label for="telefon">Telefon</label>
-                <input type="text" id="telefon" required placeholder="05xx xxx xx xx">
+                <input type="text" id="telefon" required maxlength="20" placeholder="05xx xxx xx xx">
             </div>
             <div class="form-group">
-                <label for="sifre">Şifre</label>
-                <input type="password" id="sifre" required minlength="6">
+                <label for="email">E-posta</label>
+                <input type="email" id="email" required maxlength="100" placeholder="ornek@otel.com">
+            </div>
+            <div class="form-group">
+                <label for="dogumTarihi">Doğum Tarihi</label>
+                <input type="date" id="dogumTarihi" required>
+            </div>
+            <div class="form-group">
+                <label for="kullaniciAdi">Kullanıcı Adı</label>
+                <input type="text" id="kullaniciAdi" required minlength="3" maxlength="100">
+            </div>
+            <div class="form-group">
+                <label for="sifre">Şifre (en az 8 karakter)</label>
+                <input type="password" id="sifre" required minlength="8" maxlength="50">
             </div>
             <button type="submit" class="btn btn-full">Kayıt Ol</button>
         </form>
@@ -49,8 +61,11 @@
             const payload = {
                 ad: document.getElementById("ad").value.trim(),
                 soyad: document.getElementById("soyad").value.trim(),
-                email: document.getElementById("email").value.trim(),
+                tcPasaport: document.getElementById("tcPasaport").value.trim(),
                 telefon: document.getElementById("telefon").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                dogumTarihi: document.getElementById("dogumTarihi").value,
+                kullaniciAdi: document.getElementById("kullaniciAdi").value.trim(),
                 sifre: document.getElementById("sifre").value
             };
 
