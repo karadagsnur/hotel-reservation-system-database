@@ -171,7 +171,7 @@
 
         if (yetkiKontrol(["RESEPSIYON", "YONETICI", "ADMIN"])) {
             document.getElementById("kullaniciBilgi").textContent =
-                localStorage.getItem("adSoyad") || localStorage.getItem("email") || "";
+                localStorage.getItem("kullaniciAdi") || localStorage.getItem("adSoyad") || "";
             sayfayiYukle();
         }
 
