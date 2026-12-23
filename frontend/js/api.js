@@ -10,9 +10,9 @@ function getRol() {
 }
 
 function oturumKaydet(data) {
-    // TokenResponse içindeki alan adlarına göre esnek okuma
     if (data.token) localStorage.setItem("token", data.token);
     if (data.rol) localStorage.setItem("rol", data.rol.toUpperCase());
+    if (data.kullaniciAdi) localStorage.setItem("kullaniciAdi", data.kullaniciAdi);
     if (data.adSoyad) localStorage.setItem("adSoyad", data.adSoyad);
     if (data.email) localStorage.setItem("email", data.email);
 }
@@ -72,7 +72,7 @@ async function apiIstek(endpoint, method = "GET", body = null) {
         if (response.status === 400) {
             hataMesaji = hataMesaji || "Lütfen girdiğiniz bilgileri kontrol edin (400).";
         } else if (response.status === 401) {
-            hataMesaji = hataMesaji || "E-posta/şifre hatalı veya oturumunuz sona erdi (401).";
+            hataMesaji = hataMesaji || "Kullanıcı adı/şifre hatalı veya oturumunuz sona erdi (401).";
         } else if (response.status === 403) {
             hataMesaji = hataMesaji || "Bu işlem için yetkiniz bulunmuyor (403).";
         } else if (response.status === 409) {
