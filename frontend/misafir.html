@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misafir Paneli</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Misafir Paneli</h1>
+        <div class="nav-right">
+            <span id="kullaniciBilgi"></span>
+            <button class="btn btn-danger btn-sm" onclick="cikisYap()">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="alertBox" class="alert"></div>
+
+        <!-- 1) Oda arama -->
+        <div class="card">
+            <h2>Boş Oda Ara</h2>
+            <form id="aramaForm" class="form-row">
+                <div class="form-group">
+                    <label for="giris">Giriş tarihi</label>
+                    <input type="date" id="giris" required>
+                </div>
+                <div class="form-group">
+                    <label for="cikis">Çıkış tarihi</label>
+                    <input type="date" id="cikis" required>
+                </div>
+                <div class="form-group">
+                    <label for="odaTipi">Oda tipi</label>
+                    <select id="odaTipi">
+                        <option value="">Tümü</option>
+                        <option value="1">Standart</option>
+                        <option value="2">Aile</option>
+                        <option value="3">Suit</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-full">Ara</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 2) Arama sonuçları ve rezervasyon -->
+        <div class="card">
+            <h2>Boş Odalar</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Oda</th>
+                        <th>Kat</th>
+                        <th>Tip</th>
+                        <th>Kapasite</th>
+                        <th>Gecelik fiyat</th>
+                        <th>Kişi sayısı</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="odaTablo">
+                    <tr><td colspan="7">Tarih seçip "Ara" düğmesine basın.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 3) Rezervasyonlarım -->
+        <div class="card">
+            <h2>Rezervasyonlarım</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Oda</th>
+                        <th>Tip</th>
+                        <th>Giriş</th>
+                        <th>Çıkış</th>
+                        <th>Kişi</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="rezervasyonTablo">
+                    <tr><td colspan="8">Yükleniyor...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/misafir.js"></script>
+</body>
+</html>
