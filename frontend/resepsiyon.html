@@ -19,30 +19,22 @@
         <div id="alertBox" class="alert"></div>
 
         <!-- Bugünkü Giriş ve Çıkışlar -->
-        <div class="grid-2">
-            <div class="card">
-                <h2>Bugünkü Girişler (Check-in)</h2>
-                <table>
-                    <thead>
-                        <tr><th>Rez #</th><th>Misafir</th><th>Oda</th><th>İşlem</th></tr>
-                    </thead>
-                    <tbody id="girislerTablo">
-                        <tr><td colspan="4">Yükleniyor...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="card">
-                <h2>Bugünkü Çıkışlar (Check-out)</h2>
-                <table>
-                    <thead>
-                        <tr><th>Rez #</th><th>Misafir</th><th>Oda</th><th>İşlem</th></tr>
-                    </thead>
-                    <tbody id="cikislarTablo">
-                        <tr><td colspan="4">Yükleniyor...</td></tr>
-                    </tbody>
-                </table>
-            </div>
+        <div class="card">
+            <h2>Bugünkü Giriş ve Çıkışlar</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rezervasyon / ID</th>
+                        <th>Misafir</th>
+                        <th>Oda</th>
+                        <th>Durum / Tür</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="bugunTablo">
+                    <tr><td colspan="5">Yükleniyor...</td></tr>
+                </tbody>
+            </table>
         </div>
 
         <!-- Oda Durumları Tablosu -->
@@ -50,22 +42,40 @@
             <h2>Oda Durumları</h2>
             <table>
                 <thead>
-                    <tr><th>Oda No</th><th>Tip</th><th>Fiyat</th><th>Durum</th></tr>
+                    <tr>
+                        <th>Oda No</th>
+                        <th>Tip</th>
+                        <th>Durum</th>
+                    </tr>
                 </thead>
                 <tbody id="odalarTablo">
-                    <tr><td colspan="4">Yükleniyor...</td></tr>
+                    <tr><td colspan="3">Yükleniyor...</td></tr>
                 </tbody>
             </table>
         </div>
 
-        <!-- Hizmet Ekleme, Ödeme ve Hesap Özeti -->
+        <!-- Check-in (Manuel Rezervasyon ID ile) -->
+        <div class="card">
+            <h2>Check-in Yap</h2>
+            <form id="checkinForm" class="form-row" style="max-width: 450px;">
+                <div class="form-group">
+                    <label>Rezervasyon ID</label>
+                    <input type="number" id="checkinRezId" required placeholder="Örn: 1">
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-success btn-full">Check-in Yap</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Hizmet Ekleme ve Ödeme Alma -->
         <div class="grid-2">
             <div class="card">
                 <h2>Hizmet Ekle</h2>
                 <form id="hizmetForm" class="form-row">
                     <div class="form-group">
-                        <label>Rezervasyon ID</label>
-                        <input type="number" id="hizmetRezId" required placeholder="Örn: 1">
+                        <label>Konaklama ID</label>
+                        <input type="number" id="hizmetKonaklamaId" required placeholder="Örn: 1">
                     </div>
                     <div class="form-group">
                         <label>Hizmet ID</label>
@@ -85,8 +95,8 @@
                 <h2>Ödeme Al</h2>
                 <form id="odemeForm" class="form-row">
                     <div class="form-group">
-                        <label>Rezervasyon ID</label>
-                        <input type="number" id="odemeRezId" required placeholder="Örn: 1">
+                        <label>Konaklama ID</label>
+                        <input type="number" id="odemeKonaklamaId" required placeholder="Örn: 1">
                     </div>
                     <div class="form-group">
                         <label>Tutar (TL)</label>
@@ -96,7 +106,7 @@
                         <label>Yöntem</label>
                         <select id="odemeYontem">
                             <option value="NAKIT">Nakit</option>
-                            <option value="KREDI_KARTI">Kredi Kartı</option>
+                            <option value="KART">Kredi Kartı</option>
                             <option value="HAVALE">Havale</option>
                         </select>
                     </div>
@@ -107,16 +117,19 @@
             </div>
         </div>
 
-        <!-- Hesap Görüntüleme -->
+        <!-- Hesap Görüntüleme ve Check-out -->
         <div class="card">
-            <h2>Hesap Özeti</h2>
-            <div class="form-row" style="max-width: 400px;">
+            <h2>Hesap Özeti & Check-out</h2>
+            <div class="form-row" style="max-width: 550px;">
                 <div class="form-group">
-                    <label>Rezervasyon ID</label>
-                    <input type="number" id="hesapRezId" placeholder="Örn: 1">
+                    <label>Konaklama ID</label>
+                    <input type="number" id="hesapKonaklamaId" placeholder="Örn: 1">
                 </div>
                 <div class="form-group">
-                    <button class="btn" onclick="hesapGetir()">Hesabı Göster</button>
+                    <button class="btn btn-full" onclick="hesapGetir()">Hesabı Göster</button>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-warning btn-full" onclick="checkOutYap()">Check-out Yap</button>
                 </div>
             </div>
             <div id="hesapSonuc" style="margin-top: 1rem; font-size: 0.95rem;"></div>
@@ -127,7 +140,13 @@
             <h2>Bekleyen Temizlikler</h2>
             <table>
                 <thead>
-                    <tr><th>ID</th><th>Oda</th><th>Not</th><th>Durum</th><th>İşlem</th></tr>
+                    <tr>
+                        <th>ID</th>
+                        <th>Oda</th>
+                        <th>Not / Açıklama</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
                 </thead>
                 <tbody id="temizlikTablo">
                     <tr><td colspan="5">Yükleniyor...</td></tr>
@@ -138,18 +157,16 @@
 
     <script src="js/api.js"></script>
     <script>
-        // Swagger'daki gerçek endpoint'lerle gerekirse güncelle
         const ENDPOINTS = {
-            girisler: "/api/resepsiyon/bugun-girisler",
-            cikislar: "/api/resepsiyon/bugun-cikislar",
-            odalar: "/api/odalar",
-            checkIn: (id) => `/api/resepsiyon/check-in/${id}`,
-            checkOut: (id) => `/api/resepsiyon/check-out/${id}`,
-            hizmetEkle: "/api/resepsiyon/hizmet-ekle",
-            odemeAl: "/api/resepsiyon/odeme",
-            hesap: (id) => `/api/resepsiyon/hesap/${id}`,
-            temizlikler: "/api/temizlik/bekleyenler",
-            temizlikTamamla: (id) => `/api/temizlik/${id}/tamamla`
+            bugun: "/api/resepsiyon/bugun",
+            odaDurumu: "/api/resepsiyon/oda-durumu",
+            checkIn: "/api/resepsiyon/konaklamalar",
+            hizmetEkle: (konaklamaId) => `/api/resepsiyon/konaklamalar/${konaklamaId}/hizmetler`,
+            odemeAl: (konaklamaId) => `/api/resepsiyon/konaklamalar/${konaklamaId}/odemeler`,
+            hesap: (konaklamaId) => `/api/resepsiyon/konaklamalar/${konaklamaId}/hesap`,
+            checkOut: (konaklamaId) => `/api/resepsiyon/konaklamalar/${konaklamaId}/checkout`,
+            temizlikler: "/api/resepsiyon/temizlik/bekleyen",
+            temizlikTamamla: (id) => `/api/resepsiyon/temizlik/${id}/tamamla`
         };
 
         if (yetkiKontrol(["RESEPSIYON", "YONETICI", "ADMIN"])) {
@@ -160,8 +177,7 @@
 
         async function sayfayiYukle() {
             await Promise.allSettled([
-                girisleriYukle(),
-                cikislariYukle(),
+                bugunYukle(),
                 odalariYukle(),
                 temizlikleriYukle()
             ]);
@@ -169,7 +185,7 @@
 
         function durumBadge(durum) {
             const d = (durum || "").toUpperCase();
-            if (d.includes("MUSAIT") || d.includes("TEMIZ") || d.includes("TAMAM")) {
+            if (d.includes("MUSAIT") || d.includes("BOS") || d.includes("TEMIZ") || d.includes("TAMAM")) {
                 return `<span class="badge badge-success">${durum}</span>`;
             }
             if (d.includes("DOLU")) {
@@ -178,57 +194,48 @@
             return `<span class="badge badge-warning">${durum || "BEKLIYOR"}</span>`;
         }
 
-        async function girisleriYukle() {
-            const tbody = document.getElementById("girislerTablo");
+        async function bugunYukle() {
+            const tbody = document.getElementById("bugunTablo");
             try {
-                const liste = await apiIstek(ENDPOINTS.girisler);
+                const liste = await apiIstek(ENDPOINTS.bugun);
                 tbody.innerHTML = liste.length
-                    ? liste.map(r => `
-                        <tr>
-                            <td>${r.id}</td>
-                            <td>${r.misafirAdSoyad || r.misafirId || "-"}</td>
-                            <td>${r.odaNo || r.odaId || "-"}</td>
-                            <td><button class="btn btn-sm btn-success" onclick="checkInYap(${r.id})">Check-in</button></td>
-                        </tr>`).join("")
-                    : `<tr><td colspan="4">Bugün planlanan giriş yok.</td></tr>`;
+                    ? liste.map(r => {
+                        const rezId = r.rezervasyonId ?? r.id ?? "";
+                        const durum = (r.durum || r.hareketTipi || r.tur || "-").toString();
+                        const misafir = r.misafirAdSoyad || r.misafir || r.misafirId || "-";
+                        const oda = r.odaNo || r.odaId || "-";
+                        const islemBtn = rezId
+                            ? `<button class="btn btn-sm btn-success" onclick="hizliCheckIn(${rezId})">Check-in</button>`
+                            : "-";
+                        return `
+                            <tr>
+                                <td>${rezId || "-"}</td>
+                                <td>${misafir}</td>
+                                <td>${oda}</td>
+                                <td>${durumBadge(durum)}</td>
+                                <td>${islemBtn}</td>
+                            </tr>`;
+                    }).join("")
+                    : `<tr><td colspan="5">Bugün planlanan giriş/çıkış yok.</td></tr>`;
             } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="4">${e.message}</td></tr>`;
-            }
-        }
-
-        async function cikislariYukle() {
-            const tbody = document.getElementById("cikislarTablo");
-            try {
-                const liste = await apiIstek(ENDPOINTS.cikislar);
-                tbody.innerHTML = liste.length
-                    ? liste.map(r => `
-                        <tr>
-                            <td>${r.id}</td>
-                            <td>${r.misafirAdSoyad || r.misafirId || "-"}</td>
-                            <td>${r.odaNo || r.odaId || "-"}</td>
-                            <td><button class="btn btn-sm btn-warning" onclick="checkOutYap(${r.id})">Check-out</button></td>
-                        </tr>`).join("")
-                    : `<tr><td colspan="4">Bugün planlanan çıkış yok.</td></tr>`;
-            } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="4">${e.message}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5">${e.message}</td></tr>`;
             }
         }
 
         async function odalariYukle() {
             const tbody = document.getElementById("odalarTablo");
             try {
-                const odalar = await apiIstek(ENDPOINTS.odalar);
+                const odalar = await apiIstek(ENDPOINTS.odaDurumu);
                 tbody.innerHTML = odalar.length
                     ? odalar.map(o => `
                         <tr>
-                            <td>${o.odaNo || o.id}</td>
+                            <td>${o.odaNo || o.odaId || o.id || "-"}</td>
                             <td>${o.odaTipi || o.tip || "-"}</td>
-                            <td>${o.fiyat ? o.fiyat + " TL" : "-"}</td>
                             <td>${durumBadge(o.durum)}</td>
                         </tr>`).join("")
-                    : `<tr><td colspan="4">Oda bulunamadı.</td></tr>`;
+                    : `<tr><td colspan="3">Oda bulunamadı.</td></tr>`;
             } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="4">${e.message}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="3">${e.message}</td></tr>`;
             }
         }
 
@@ -251,66 +258,91 @@
             }
         }
 
-        async function checkInYap(rezId) {
+        async function hizliCheckIn(rezervasyonId) {
             try {
-                await apiIstek(ENDPOINTS.checkIn(rezId), "POST");
-                mesajGoster("alertBox", `Rezervasyon #${rezId} için check-in yapıldı.`, "success");
+                const sonuc = await apiIstek(ENDPOINTS.checkIn, "POST", { rezervasyonId: Number(rezervasyonId) });
+                const kId = sonuc && sonuc.id ? ` (Konaklama ID: ${sonuc.id})` : "";
+                mesajGoster("alertBox", `Rezervasyon #${rezervasyonId} için check-in yapıldı${kId}.`, "success");
                 sayfayiYukle();
-            } catch (e) { mesajGoster("alertBox", e.message, "error"); }
+            } catch (e) {
+                mesajGoster("alertBox", e.message, "error");
+            }
         }
 
-        async function checkOutYap(rezId) {
-            try {
-                await apiIstek(ENDPOINTS.checkOut(rezId), "POST");
-                mesajGoster("alertBox", `Rezervasyon #${rezId} için check-out yapıldı.`, "success");
-                sayfayiYukle();
-            } catch (e) { mesajGoster("alertBox", e.message, "error"); }
-        }
+        document.getElementById("checkinForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const rezId = Number(document.getElementById("checkinRezId").value);
+            await hizliCheckIn(rezId);
+            e.target.reset();
+        });
 
         async function temizlikTamamla(id) {
             try {
-                await apiIstek(ENDPOINTS.temizlikTamamla(id), "PUT");
+                await apiIstek(ENDPOINTS.temizlikTamamla(id), "POST");
                 mesajGoster("alertBox", `Temizlik #${id} tamamlandı.`, "success");
                 temizlikleriYukle();
                 odalariYukle();
-            } catch (e) { mesajGoster("alertBox", e.message, "error"); }
+            } catch (e) {
+                mesajGoster("alertBox", e.message, "error");
+            }
         }
 
         document.getElementById("hizmetForm").addEventListener("submit", async (e) => {
             e.preventDefault();
+            const konaklamaId = Number(document.getElementById("hizmetKonaklamaId").value);
             try {
-                await apiIstek(ENDPOINTS.hizmetEkle, "POST", {
-                    rezervasyonId: Number(document.getElementById("hizmetRezId").value),
+                await apiIstek(ENDPOINTS.hizmetEkle(konaklamaId), "POST", {
                     hizmetId: Number(document.getElementById("hizmetId").value),
                     adet: Number(document.getElementById("hizmetAdet").value)
                 });
-                mesajGoster("alertBox", "Hizmet eklendi.", "success");
+                mesajGoster("alertBox", `Konaklama #${konaklamaId} için hizmet eklendi.`, "success");
                 e.target.reset();
-            } catch (err) { mesajGoster("alertBox", err.message, "error"); }
+            } catch (err) {
+                mesajGoster("alertBox", err.message, "error");
+            }
         });
 
         document.getElementById("odemeForm").addEventListener("submit", async (e) => {
             e.preventDefault();
+            const konaklamaId = Number(document.getElementById("odemeKonaklamaId").value);
             try {
-                await apiIstek(ENDPOINTS.odemeAl, "POST", {
-                    rezervasyonId: Number(document.getElementById("odemeRezId").value),
+                await apiIstek(ENDPOINTS.odemeAl(konaklamaId), "POST", {
                     tutar: Number(document.getElementById("odemeTutar").value),
                     yontem: document.getElementById("odemeYontem").value
                 });
-                mesajGoster("alertBox", "Ödeme kaydedildi.", "success");
+                mesajGoster("alertBox", `Konaklama #${konaklamaId} için ödeme kaydedildi.`, "success");
                 e.target.reset();
-            } catch (err) { mesajGoster("alertBox", err.message, "error"); }
+            } catch (err) {
+                mesajGoster("alertBox", err.message, "error");
+            }
         });
 
         async function hesapGetir() {
-            const rezId = document.getElementById("hesapRezId").value;
+            const konaklamaId = document.getElementById("hesapKonaklamaId").value;
             const sonuc = document.getElementById("hesapSonuc");
-            if (!rezId) return;
+            if (!konaklamaId) return;
             try {
-                const h = await apiIstek(ENDPOINTS.hesap(rezId));
+                const h = await apiIstek(ENDPOINTS.hesap(konaklamaId));
                 sonuc.innerHTML = `<pre style="background:#f9fafb;padding:0.75rem;border-radius:6px;overflow:auto;">${JSON.stringify(h, null, 2)}</pre>`;
             } catch (e) {
                 sonuc.textContent = e.message;
+            }
+        }
+
+        async function checkOutYap() {
+            const konaklamaId = document.getElementById("hesapKonaklamaId").value;
+            if (!konaklamaId) {
+                mesajGoster("alertBox", "Lütfen önce bir Konaklama ID girin.", "error");
+                return;
+            }
+            try {
+                const h = await apiIstek(ENDPOINTS.checkOut(konaklamaId), "POST", {});
+                mesajGoster("alertBox", `Konaklama #${konaklamaId} için check-out yapıldı.`, "success");
+                document.getElementById("hesapSonuc").innerHTML =
+                    `<pre style="background:#f9fafb;padding:0.75rem;border-radius:6px;overflow:auto;">${JSON.stringify(h, null, 2)}</pre>`;
+                sayfayiYukle();
+            } catch (e) {
+                mesajGoster("alertBox", e.message, "error");
             }
         }
     </script>
