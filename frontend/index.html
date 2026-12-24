@@ -3,48 +3,287 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Otel Sistemi - Giriş</title>
+    <title>Yakamoz Otel</title>
     <link rel="stylesheet" href="css/style.css">
+    <!-- Logo ve basliklar icin zarif yazi tipleri (Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+    <style>
+        /* Yalnizca ana sayfaya ait gorunum; ortak stiller css/style.css icinde */
+        /* Ust menu */
+        .ust-menu {
+            position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.4rem 2.5rem; color: white;
+        }
+        /* Logo: altin renkli ay + "Yakamoz" yazisi */
+        .logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+        .logo-ay { width: 38px; height: 38px; filter: drop-shadow(0 0 10px rgba(245, 199, 106, 0.7)); }
+        .logo-yazi { display: flex; flex-direction: column; line-height: 1; }
+        .logo-ad {
+            font-family: "Playfair Display", Georgia, serif; font-size: 2.1rem; font-weight: 700; letter-spacing: 0.06em;
+            background: linear-gradient(180deg, #fff6d6 0%, #f5c76a 55%, #c08a2c 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .logo-alt { font-size: 0.68rem; letter-spacing: 0.62em; color: #f3d48c; margin-top: 0.35rem; padding-left: 0.2rem; }
+        .ust-menu a { color: white; text-decoration: none; margin-left: 1.5rem; font-weight: 500; }
+        .ust-menu a:hover { text-decoration: underline; }
+
+        .karsilama {
+            position: relative; min-height: 100vh; color: white; overflow: hidden;
+            display: flex; align-items: center;
+            background: #050814;
+        }
+        /* ---- Slayt gosterisi: fotograflar sirayla, yavas yakinlasarak gecer ---- */
+        .slayt {
+            position: absolute; inset: 0; background-size: cover; background-position: center;
+            opacity: 0; transform: scale(1.12);
+            transition: opacity 1.8s ease, transform 7s ease-out;
+        }
+        .slayt.aktif { opacity: 1; transform: scale(1); }
+        .karartma {
+            position: absolute; inset: 0; z-index: 1;
+            background:
+                linear-gradient(90deg, rgba(4, 8, 20, 0.85) 0%, rgba(4, 8, 20, 0.45) 45%, rgba(4, 8, 20, 0.10) 75%),
+                linear-gradient(0deg, rgba(4, 8, 20, 0.70) 0%, rgba(4, 8, 20, 0) 35%);
+        }
+        .slayt-alt {
+            position: absolute; z-index: 2; left: 0; right: 0; bottom: 2rem;
+            max-width: 1200px; margin: 0 auto; padding: 0 2rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .slayt-adi {
+            font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 1.6rem; color: #f5c76a;
+            transition: opacity 0.6s ease;
+        }
+        .noktalar { display: flex; gap: 0.6rem; }
+        .nokta {
+            width: 34px; height: 4px; border: none; border-radius: 2px; cursor: pointer;
+            background: rgba(255, 255, 255, 0.35); transition: background 0.4s ease, width 0.4s ease;
+        }
+        .nokta.aktif { background: #f5c76a; width: 56px; }
+
+        /* Yazilarin asagidan yukari belirmesi */
+        @keyframes yukari { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+        .karsilama-icerik > * { animation: yukari 0.9s ease both; }
+        .karsilama-icerik h1 { animation-delay: 0.15s; }
+        .karsilama-icerik p { animation-delay: 0.35s; }
+        .karsilama-icerik .btn { animation-delay: 0.55s; }
+        .ust-menu { animation: yukari 0.9s ease both; }
+
+        /* Sayfa kaydirildikca bolumlerin belirmesi */
+        .belir { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .belir.gorundu { opacity: 1; transform: none; }
+        .oda-karti, .hizmet { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .oda-karti:hover, .hizmet:hover { transform: translateY(-6px); box-shadow: 0 12px 28px rgba(0,0,0,0.15); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .slayt, .belir, .karsilama-icerik > * { transition: none; animation: none; transform: none; }
+        }
+
+        .karsilama-icerik { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; padding: 0 2rem; width: 100%; }
+        .karsilama h1 {
+            font-family: "Playfair Display", Georgia, serif; font-weight: 600;
+            font-size: 3.4rem; line-height: 1.12; margin-bottom: 1.1rem; max-width: 640px;
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+        }
+        .karsilama h1 em {
+            font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 600;
+            font-size: 1.12em; color: #f5c76a;
+        }
+        .karsilama p { font-size: 1.15rem; opacity: 0.9; max-width: 520px; margin-bottom: 2rem; }
+        .karsilama .btn { font-size: 1.05rem; padding: 0.9rem 1.8rem; margin-right: 0.75rem; }
+        .btn-beyaz { background: white; color: var(--primary); }
+        a.btn { text-decoration: none; }
+        .btn-cerceve { background: transparent; border: 2px solid white; }
+
+        .bolum { max-width: 1200px; margin: 0 auto; padding: 4rem 2rem; }
+        .bolum h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .bolum .alt-baslik { color: var(--muted); margin-bottom: 2rem; }
+
+        .oda-kartlari { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+        .oda-karti { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+        .oda-gorsel { height: 220px; overflow: hidden; }
+        .oda-gorsel img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+        .oda-karti:hover .oda-gorsel img { transform: scale(1.07); }
+        .oda-bilgi { padding: 1.25rem 1.5rem 1.5rem; }
+        .oda-bilgi h3 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+        .oda-bilgi .ozellik { color: var(--muted); font-size: 0.95rem; margin-bottom: 1rem; }
+        .oda-bilgi .fiyat { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+        .oda-bilgi .fiyat span { font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+
+        .hizmetler { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; }
+        .hizmet { background: white; border-radius: 12px; padding: 1.5rem; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .hizmet .simge { font-size: 2.2rem; margin-bottom: 0.5rem; }
+        .hizmet h4 { margin-bottom: 0.25rem; }
+        .hizmet p { color: var(--muted); font-size: 0.9rem; }
+
+        .cagri { background: var(--primary); color: white; text-align: center; border-radius: 16px; padding: 3rem 2rem; }
+        .cagri h2 { margin-bottom: 0.75rem; }
+        .cagri p { opacity: 0.85; margin-bottom: 1.5rem; }
+
+        footer { text-align: center; color: var(--muted); padding: 2rem; font-size: 0.9rem; }
+
+        @media (max-width: 800px) {
+            .karsilama h1 { font-size: 2.2rem; }
+        }
+    </style>
 </head>
 <body>
-    <div class="auth-container">
-        <h2 class="text-center" style="margin-bottom: 1.5rem;">Otel Rezervasyon Girişi</h2>
-        <div id="alertBox" class="alert"></div>
-
-        <form id="loginForm">
-            <div class="form-group">
-                <label for="kullaniciAdi">Kullanıcı Adı</label>
-                <input type="text" id="kullaniciAdi" required placeholder="Örn: nur_misafir">
-            </div>
-            <div class="form-group">
-                <label for="sifre">Şifre</label>
-                <input type="password" id="sifre" required placeholder="••••••">
-            </div>
-            <button type="submit" class="btn btn-full">Giriş Yap</button>
-        </form>
-
-        <p class="text-center mt-1" style="font-size: 0.9rem;">
-            Hesabınız yok mu? <a href="kayit.html">Yeni Misafir Kaydı</a>
-        </p>
+    <!-- Ust menu -->
+    <div class="ust-menu">
+        <a class="logo" href="index.html">
+            <svg class="logo-ay" viewBox="0 0 40 40" aria-hidden="true">
+                <defs>
+                    <linearGradient id="altin" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#fff6d6"/><stop offset="0.55" stop-color="#f5c76a"/><stop offset="1" stop-color="#c08a2c"/>
+                    </linearGradient>
+                </defs>
+                <path d="M27 4.5A16 16 0 1 0 35.5 30 13 13 0 1 1 27 4.5z" fill="url(#altin)"/>
+                <path d="M4 35q4-2.2 8 0t8 0 8 0 8 0" stroke="#f5c76a" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.85"/>
+            </svg>
+            <span class="logo-yazi">
+                <span class="logo-ad">Yakamoz</span>
+                <span class="logo-alt">OTEL</span>
+            </span>
+        </a>
+        <div>
+            <a href="#odalar">Odalar</a>
+            <a href="#hizmetler">Hizmetler</a>
+            <a href="giris.html" id="menuGiris">Giriş Yap</a>
+        </div>
     </div>
+
+    <!-- 1) Karsilama bolumu -->
+    <section class="karsilama">
+        <!-- Slaytlar: data-ad alttaki yazida gorunur, data-konum fotografin hangi kisminin gorunecegi -->
+        <div class="slayt aktif" data-ad="Sahildeki otelimiz" style="background-image: url('img/sahil.jpg'); background-position: center 60%;"></div>
+        <div class="slayt" data-ad="Akşam ışıklarında koy" style="background-image: url('img/koy.jpg'); background-position: center 65%;"></div>
+        <div class="slayt" data-ad="Deniz manzaralı havuz" style="background-image: url('img/deniz_havuz.jpg'); background-position: center 55%;"></div>
+        <div class="slayt" data-ad="Gün batımında teras" style="background-image: url('img/gunbatimi.jpg'); background-position: center 50%;"></div>
+        <div class="slayt" data-ad="Bahçe ve havuz" style="background-image: url('img/havuz.jpg'); background-position: center 40%;"></div>
+        <div class="slayt" data-ad="Resepsiyon" style="background-image: url('img/resepsiyon.jpg'); background-position: center 60%;"></div>
+        <div class="slayt" data-ad="Restoran" style="background-image: url('img/restoran.jpg');"></div>
+        <div class="slayt" data-ad="Açık büfe" style="background-image: url('img/yemek.jpg'); background-position: center 60%;"></div>
+        <div class="karartma"></div>
+
+        <div class="slayt-alt">
+            <span class="slayt-adi" id="slaytAdi">Sahildeki otelimiz</span>
+            <div class="noktalar" id="noktalar"></div>
+        </div>
+
+        <div class="karsilama-icerik">
+            <h1>Gece denizinin <em>ışıltısında</em> konaklayın</h1>
+            <p>Standart, aile ve suit odalarımızda konforlu bir konaklama. Boş odaları görün, tarihinizi seçin, rezervasyonunuzu dakikalar içinde yapın.</p>
+            <a href="giris.html" id="anaDugme" class="btn btn-beyaz">Rezervasyon Yap</a>
+            <a href="kayit.html" class="btn btn-cerceve">Üye Ol</a>
+        </div>
+    </section>
+
+    <!-- 2) Oda tipleri -->
+    <section class="bolum belir" id="odalar">
+        <h2>Odalarımız</h2>
+        <p class="alt-baslik">Fiyatlar sezona göre değişir; rezervasyon ekranında güncel boş odaları görebilirsiniz.</p>
+        <div class="oda-kartlari">
+            <div class="oda-karti">
+                <div class="oda-gorsel"><img src="img/standartoda.jpg" alt="Standart oda"></div>
+                <div class="oda-bilgi">
+                    <h3>Standart Oda</h3>
+                    <p class="ozellik">2 kişilik · Çift ya da iki tek kişilik yatak</p>
+                    <div class="fiyat">2.050 ₺ <span>/ gece'den başlayan</span></div>
+                </div>
+            </div>
+            <div class="oda-karti">
+                <div class="oda-gorsel"><img src="img/aileoda.jpg" alt="Aile odası"></div>
+                <div class="oda-bilgi">
+                    <h3>Aile Odası</h3>
+                    <p class="ozellik">4 kişilik · Geniş ve ferah</p>
+                    <div class="fiyat">3.500 ₺ <span>/ gece'den başlayan</span></div>
+                </div>
+            </div>
+            <div class="oda-karti">
+                <div class="oda-gorsel"><img src="img/suitoda.jpg" alt="Suit oda"></div>
+                <div class="oda-bilgi">
+                    <h3>Suit Oda</h3>
+                    <p class="ozellik">3 kişilik · Oturma alanlı</p>
+                    <div class="fiyat">4.200 ₺ <span>/ gece'den başlayan</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3) Ek hizmetler -->
+    <section class="bolum belir" id="hizmetler" style="padding-top: 0;">
+        <h2>Ek Hizmetler</h2>
+        <p class="alt-baslik">Konaklamanız sırasında resepsiyondan isteyebilirsiniz.</p>
+        <div class="hizmetler">
+            <div class="hizmet"><div class="simge">☕</div><h4>Kahvaltı</h4><p>Açık büfe sabah kahvaltısı</p></div>
+            <div class="hizmet"><div class="simge">🚐</div><h4>Havalimanı Transferi</h4><p>Kapıdan kapıya ulaşım</p></div>
+            <div class="hizmet"><div class="simge">💆</div><h4>SPA</h4><p>Masaj ve dinlenme alanı</p></div>
+            <div class="hizmet"><div class="simge">🧺</div><h4>Çamaşır Yıkama</h4><p>Aynı gün teslim</p></div>
+        </div>
+    </section>
+
+    <!-- 4) Cagri -->
+    <section class="bolum belir" style="padding-top: 0;">
+        <div class="cagri">
+            <h2>Tatilinizi bugün planlayın</h2>
+            <p>Üye olun, tarihlerinizi seçin ve odanızı hemen ayırtın.</p>
+            <a href="kayit.html" class="btn btn-beyaz">Hemen Üye Ol</a>
+        </div>
+    </section>
+
+    <footer>
+        Yakamoz Otel · Grup 21 Veritabanı Projesi · Sude Nur Karadağ & Sahil Deniz Sezgin
+    </footer>
 
     <script src="js/api.js"></script>
     <script>
-        document.getElementById("loginForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            mesajGizle("alertBox");
+        // ---- Slayt gosterisi: her 6 saniyede bir sonraki fotograf ----
+        const slaytlar = document.querySelectorAll(".slayt");
+        const noktalar = document.getElementById("noktalar");
+        const slaytAdi = document.getElementById("slaytAdi");
+        let sira = 0;
 
-            const kullaniciAdi = document.getElementById("kullaniciAdi").value.trim();
-            const sifre = document.getElementById("sifre").value;
-
-            try {
-                const data = await apiIstek("/api/auth/login", "POST", { kullaniciAdi, sifre });
-                oturumKaydet(data);
-                roleGoreYonlendir(data.rol);
-            } catch (err) {
-                mesajGoster("alertBox", err.message, "error");
-            }
+        slaytlar.forEach((_, i) => {
+            const n = document.createElement("button");
+            n.className = "nokta" + (i === 0 ? " aktif" : "");
+            n.setAttribute("aria-label", `${i + 1}. fotoğraf`);
+            n.addEventListener("click", () => { goster(i); zamanlayiciyiYenile(); });
+            noktalar.appendChild(n);
         });
+
+        function goster(i) {
+            slaytlar[sira].classList.remove("aktif");
+            noktalar.children[sira].classList.remove("aktif");
+            sira = i;
+            slaytlar[sira].classList.add("aktif");
+            noktalar.children[sira].classList.add("aktif");
+            slaytAdi.style.opacity = 0;
+            setTimeout(() => { slaytAdi.textContent = slaytlar[sira].dataset.ad; slaytAdi.style.opacity = 1; }, 300);
+        }
+
+        let zamanlayici = setInterval(() => goster((sira + 1) % slaytlar.length), 6000);
+        function zamanlayiciyiYenile() {
+            clearInterval(zamanlayici);
+            zamanlayici = setInterval(() => goster((sira + 1) % slaytlar.length), 6000);
+        }
+
+        // ---- Bolumler ekrana girince belirsin ----
+        const gozlemci = new IntersectionObserver((girdiler) => {
+            girdiler.forEach(g => { if (g.isIntersecting) { g.target.classList.add("gorundu"); gozlemci.unobserve(g.target); } });
+        }, { threshold: 0.05 });
+        document.querySelectorAll(".belir").forEach(el => gozlemci.observe(el));
+
+        // Kullanici zaten giris yaptiysa dugmeler dogrudan kendi paneline gotursun
+        if (getToken()) {
+            for (const id of ["anaDugme", "menuGiris"]) {
+                const a = document.getElementById(id);
+                a.textContent = "Panelime Git";
+                a.addEventListener("click", (e) => { e.preventDefault(); roleGoreYonlendir(getRol()); });
+            }
+        }
     </script>
 </body>
 </html>
