@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetici Paneli</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Yönetici Paneli</h1>
+        <div class="nav-right">
+            <span id="kullaniciBilgi"></span>
+            <button class="btn btn-danger btn-sm" onclick="cikisYap()">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="alertBox" class="alert"></div>
+
+        <!-- 1) Aylik rapor -->
+        <div class="card">
+            <h2>Aylık Rapor</h2>
+            <form id="raporForm" class="form-row" style="max-width: 600px;">
+                <div class="form-group">
+                    <label for="raporYil">Yıl</label>
+                    <input type="number" id="raporYil" min="2000" max="2100" required>
+                </div>
+                <div class="form-group">
+                    <label for="raporAy">Ay</label>
+                    <input type="number" id="raporAy" min="1" max="12" required>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-full">Raporu Göster</button>
+                </div>
+            </form>
+            <div id="raporSonuc" class="mt-1"></div>
+        </div>
+
+        <!-- 2) Oda tipleri -->
+        <div class="card">
+            <h2>Oda Tipleri</h2>
+            <form id="odaTipiForm" class="form-row">
+                <div class="form-group"><label>Ad</label><input id="otAd" required maxlength="50"></div>
+                <div class="form-group"><label>Kapasite</label><input type="number" id="otKapasite" min="1" max="10" required></div>
+                <div class="form-group"><label>Temel fiyat (₺)</label><input type="number" step="0.01" id="otFiyat" required></div>
+                <div class="form-group"><label>Açıklama</label><input id="otAciklama" maxlength="255"></div>
+                <div class="form-group"><button type="submit" class="btn btn-full">Ekle</button></div>
+            </form>
+            <table class="mt-1">
+                <thead><tr><th>No</th><th>Ad</th><th>Kapasite</th><th>Temel fiyat</th><th>Açıklama</th><th>İşlem</th></tr></thead>
+                <tbody id="odaTipiTablo"></tbody>
+            </table>
+        </div>
+
+        <!-- 3) Odalar -->
+        <div class="card">
+            <h2>Odalar</h2>
+            <form id="odaForm" class="form-row">
+                <div class="form-group"><label>Oda no</label><input id="odaNo" required maxlength="10"></div>
+                <div class="form-group"><label>Kat</label><input type="number" id="odaKat" min="0" max="100" required></div>
+                <div class="form-group"><label>Oda tipi</label><select id="odaTipiSec" class="oda-tipi-sec"></select></div>
+                <div class="form-group"><button type="submit" class="btn btn-full">Ekle</button></div>
+            </form>
+            <table class="mt-1">
+                <thead><tr><th>Oda</th><th>Kat</th><th>Tip</th><th>Durum</th><th>İşlem</th></tr></thead>
+                <tbody id="odaTablo"></tbody>
+            </table>
+        </div>
+
+        <!-- 4) Sezon fiyatlari -->
+        <div class="card">
+            <h2>Sezon Fiyatları</h2>
+            <form id="sezonForm" class="form-row">
+                <div class="form-group"><label>Oda tipi</label><select id="sezonOdaTipi" class="oda-tipi-sec"></select></div>
+                <div class="form-group"><label>Sezon adı</label><input id="sezonAdi" required maxlength="50"></div>
+                <div class="form-group"><label>Başlangıç</label><input type="date" id="sezonBaslangic" required></div>
+                <div class="form-group"><label>Bitiş</label><input type="date" id="sezonBitis" required></div>
+                <div class="form-group"><label>Gecelik fiyat (₺)</label><input type="number" step="0.01" id="sezonFiyat" required></div>
+                <div class="form-group"><button type="submit" class="btn btn-full">Ekle</button></div>
+            </form>
+            <table class="mt-1">
+                <thead><tr><th>Oda tipi</th><th>Sezon</th><th>Başlangıç</th><th>Bitiş</th><th>Gecelik fiyat</th><th>İşlem</th></tr></thead>
+                <tbody id="sezonTablo"></tbody>
+            </table>
+        </div>
+
+        <!-- 5) Ek hizmetler ve personel -->
+        <div class="grid-2">
+            <div class="card">
+                <h2>Ek Hizmetler</h2>
+                <form id="hizmetForm" class="form-row">
+                    <div class="form-group"><label>Ad</label><input id="hizmetAd" required maxlength="80"></div>
+                    <div class="form-group"><label>Birim fiyat (₺)</label><input type="number" step="0.01" id="hizmetFiyat" required></div>
+                    <div class="form-group"><button type="submit" class="btn btn-full">Ekle</button></div>
+                </form>
+                <table class="mt-1">
+                    <thead><tr><th>No</th><th>Ad</th><th>Fiyat</th><th>İşlem</th></tr></thead>
+                    <tbody id="hizmetTablo"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>Personel</h2>
+                <form id="personelForm" class="form-row">
+                    <div class="form-group"><label>Ad</label><input id="pAd" required maxlength="50"></div>
+                    <div class="form-group"><label>Soyad</label><input id="pSoyad" required maxlength="50"></div>
+                    <div class="form-group"><label>Görev</label>
+                        <select id="pGorev">
+                            <option value="resepsiyon">Resepsiyon</option>
+                            <option value="kat_gorevlisi">Kat görevlisi</option>
+                            <option value="yonetici">Yönetici</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Telefon</label><input id="pTelefon" maxlength="20"></div>
+                    <div class="form-group"><label>İşe giriş</label><input type="date" id="pGiris" required></div>
+                    <div class="form-group"><button type="submit" class="btn btn-full">Ekle</button></div>
+                </form>
+                <table class="mt-1">
+                    <thead><tr><th>Ad soyad</th><th>Görev</th><th>Telefon</th><th>İşlem</th></tr></thead>
+                    <tbody id="personelTablo"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 6) Islem loglari -->
+        <div class="card">
+            <h2>İşlem Logları (trigger kayıtları, son 50)</h2>
+            <button class="btn btn-sm" onclick="loglariYukle()">Yenile</button>
+            <table class="mt-1">
+                <thead><tr><th>No</th><th>Zaman</th><th>Tablo</th><th>Kayıt</th><th>İşlem</th><th>Yeni değer</th></tr></thead>
+                <tbody id="logTablo"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/yonetici.js"></script>
+</body>
+</html>
