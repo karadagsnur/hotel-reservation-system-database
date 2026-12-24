@@ -19,7 +19,7 @@ function oturumKaydet(data) {
 
 function cikisYap() {
     localStorage.clear();
-    window.location.href = "index.html";
+    window.location.href = "giris.html";
 }
 
 function roleGoreYonlendir(rol) {
@@ -93,7 +93,7 @@ function yetkiKontrol(izinliRoller = []) {
     const token = getToken();
     const rol = (getRol() || "").toUpperCase();
     if (!token) {
-        window.location.href = "index.html";
+        window.location.href = "giris.html";
         return false;
     }
     if (izinliRoller.length > 0 && !izinliRoller.some(r => rol.includes(r))) {
