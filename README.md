@@ -28,7 +28,7 @@ Bir otelin **oda, oda tipi, misafir, rezervasyon, konaklama, ödeme, ek hizmet v
 | Kimlik doğrulama | **Spring Security** + **JWT** (`jjwt` 0.13) + `BCryptPasswordEncoder` |
 | Doğrulama | Spring Validation (`jakarta.validation`) |
 | API dokümantasyonu | **springdoc-openapi** (Swagger UI, JWT destekli) + Postman koleksiyonu |
-| Test | JUnit 5 + Spring Boot Test (37 test) |
+| Test | JUnit 5 + Spring Boot Test (38 test) |
 | Frontend | HTML / CSS / JavaScript (framework yok), VS Code Live Server |
 
 ---
@@ -40,7 +40,8 @@ Bir otelin **oda, oda tipi, misafir, rezervasyon, konaklama, ödeme, ek hizmet v
    Aynı anda gelen iki rezervasyonun ikisinin birden kabul edilmesini önlemek için trigger ilgili odayı `FOR UPDATE` ile kilitler.
 2. **Oda kapasitesi aşılamaz.** Kişi sayısı oda tipinin kapasitesinden fazlaysa trigger reddeder.
 3. **Oda fiyatı sezona göre değişir.** Toplam tutar = *her gecenin sezon fiyatının toplamı* (sezon yoksa temel fiyat) + ek hizmetler.
-4. **Check-out tek bir transaction içinde yapılır.** `sp_checkout` konaklamayı kapatır ve ödemeyi kaydeder; oda durumunu trigger günceller. Herhangi bir adım başarısız olursa `ROLLBACK` yapılır.
+4. **Check-out tek bir transaction içinde yapılır.** `sp_checkout` konaklamayı kapatır ve ödemeyi kaydeder; oda durumunu trigger günceller. Ödenen toplam tutar borcu (her gecenin sezon fiyatı + ek hizmetler) karşılamıyorsa check-out reddedilir. Herhangi bir adım başarısız olursa `ROLLBACK` yapılır.
+5. **Giriş tarihi geçmiş bir rezervasyon iptal edilemez;** yalnızca "onaylandı" ya da "beklemede" durumundaki ileri tarihli rezervasyonlar iptal edilebilir.
 
 ---
 
@@ -211,7 +212,7 @@ hotel-reservation-system-database/
 │       │   └── exception/     # GlobalExceptionHandler
 │       ├── main/resources/
 │       │   └── application-example.properties
-│       └── test/java/com/grup21/otel/            # 37 JUnit testi
+│       └── test/java/com/grup21/otel/            # 38 JUnit testi
 ├── frontend/
 │   ├── index.html, giris.html, kayit.html
 │   ├── misafir.html, resepsiyon.html, yonetici.html
@@ -268,7 +269,7 @@ cp src/main/resources/application-example.properties src/main/resources/applicat
 
 ```bash
 ./mvnw spring-boot:run     # sunucuyu başlatır (http://localhost:8080)
-./mvnw test                # 37 testi çalıştırır
+./mvnw test                # 38 testi çalıştırır
 ```
 
 - **Swagger:** http://localhost:8080/swagger-ui.html (sağ üstteki **Authorize** düğmesine login'den alınan token yapıştırılır)
@@ -290,7 +291,7 @@ Hepsinin şifresi: **`demo1234`**
 
 ## 🧪 Test ve Teslim Edilecekler
 
-- [x] 37 JUnit testi (rezervasyon, çakışma, kapasite, check-in/out, ROLLBACK, yönetici, temizlik, JWT)
+- [x] 38 JUnit testi (rezervasyon, çakışma, kapasite, iptal, check-in/out, ROLLBACK, yönetici, temizlik, JWT)
 - [x] Postman koleksiyonu ve JWT destekli Swagger
 - [x] SQL betikleri (tablolar, trigger'lar, prosedürler, view'lar, örnek veri, indeks testi)
 - [x] ER diyagramı ve normalizasyon raporu
