@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.LocalDate;
 
@@ -23,6 +24,8 @@ class RezervasyonServiceTests {
 
     @Autowired
     private RezervasyonService rezervasyonService;
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     private final LocalDate giris = LocalDate.now().plusYears(2);
 
@@ -68,5 +71,16 @@ class RezervasyonServiceTests {
     @Test
     void misafirKendiRezervasyonlariniGorur() {
         assertFalse(rezervasyonService.benimkiler("nur_misafir").isEmpty());
+    }
+
+    // Gecmis tarihli bir rezervasyonu dogrudan veritabanina ekleyip iptal etmeyi
+    // deniyoruz
+    @Test
+    void gecmisRezervasyonIptalEdilemez() {
+        jdbcTemplate
+                .update("INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum) "
+                        + "VALUES (2, 1, '2020-01-10', '2020-01-12', 1, 'onaylandi')");
+        Long id = jdbcTemplate.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+        assertThrows(ResponseStatusException.class, () -> rezervasyonService.iptal(id, "nur_misafir"));
     }
 }
