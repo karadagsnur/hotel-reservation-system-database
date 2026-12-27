@@ -1,6 +1,6 @@
-# 🏨 Otel Rezervasyon ve Konaklama Yönetim Sistemi
+# 🌙 Yakamoz Otel – Otel Rezervasyon ve Konaklama Yönetim Sistemi
 
-Bir otelin **oda, oda tipi, misafir, rezervasyon, konaklama, ödeme, ek hizmet ve personel** süreçlerini yöneten bir sistemdir. Proje; ilişkisel veritabanı tasarımı, normalizasyon, çok tablolu SQL, tarih aralığı kontrolü, **TRIGGER, STORED PROCEDURE, VIEW, TRANSACTION** ve **indeksleme** kavramlarını uygulamalı öğrenmek amacıyla geliştirilmektedir. Veritabanının üzerine **Spring Boot ile REST API** ve kullanıcı arayüzü eklenecektir.
+Bir otelin **oda, oda tipi, misafir, rezervasyon, konaklama, ödeme, ek hizmet ve personel** süreçlerini yöneten bir sistemdir. Proje; ilişkisel veritabanı tasarımı, normalizasyon, çok tablolu SQL, tarih aralığı kontrolü, **TRIGGER, STORED PROCEDURE, VIEW, TRANSACTION** ve **indeksleme** kavramlarını uygulamalı öğrenmek amacıyla geliştirilmiştir. Veritabanının üzerinde **Spring Boot ile yazılmış bir REST API** ve **HTML/CSS/JavaScript arayüzü** bulunur.
 
 ---
 
@@ -8,10 +8,12 @@ Bir otelin **oda, oda tipi, misafir, rezervasyon, konaklama, ödeme, ek hizmet v
 
 **Grup No:** 21
 
-| Ad Soyad | Öğrenci No |
-|---|---|
-| Sude Nur KARADAĞ | 455126 |
-| Sahil Deniz SEZGİN | 455094 |
+| Ad Soyad | Öğrenci No | GitHub |
+|---|---|---|
+| Sude Nur KARADAĞ | 455126 | `karadagsnur` |
+| Sahil Deniz SEZGİN | 455094 | `sahildenizsezgin-jpg` |
+
+> Sahil'in commit'leri GitHub'da üç farklı adla görünür (`sahildenizsezgin-jpg`, `Sahil Deniz Sezgin`, `sahil`); üçü de aynı kişidir.
 
 ---
 
@@ -19,193 +21,225 @@ Bir otelin **oda, oda tipi, misafir, rezervasyon, konaklama, ödeme, ek hizmet v
 
 | Katman | Teknoloji |
 |---|---|
-| Veritabanı | **MySQL 8.x** |
-| Backend | **Java 17+** + **Spring Boot 3.x** (Spring Web) |
-| Derleme / bağımlılık yönetimi | **Maven** (Maven Wrapper ile) |
-| Veri erişimi | **Spring Data JPA (Hibernate)** + `JdbcTemplate` / `StoredProcedureQuery` (stored procedure ve view çağrıları için) |
-| Veritabanı sürücüsü | `mysql-connector-j` |
-| Kimlik doğrulama / yetkilendirme | **Spring Security** + JWT (`jjwt`) + `BCryptPasswordEncoder` |
+| Veritabanı | **MySQL 8** |
+| Backend | **Java 21** + **Spring Boot 4.2** |
+| Derleme | **Maven** (Maven Wrapper: `./mvnw`) |
+| Veri erişimi | **Spring Data JPA (Hibernate)** + `JdbcTemplate` (stored procedure ve view çağrıları için) |
+| Kimlik doğrulama | **Spring Security** + **JWT** (`jjwt` 0.13) + `BCryptPasswordEncoder` |
 | Doğrulama | Spring Validation (`jakarta.validation`) |
-| API dokümantasyonu | **springdoc-openapi** (Swagger UI) + Postman koleksiyonu |
-| Test | JUnit 5 + Spring Boot Test + MockMvc |
-| Frontend | HTML / CSS / JavaScript (veya React) |
+| API dokümantasyonu | **springdoc-openapi** (Swagger UI, JWT destekli) + Postman koleksiyonu |
+| Test | JUnit 5 + Spring Boot Test (37 test) |
+| Frontend | HTML / CSS / JavaScript (framework yok), VS Code Live Server |
 
 ---
 
 ## 📌 En Önemli İş Kuralları
 
-1. **Aynı oda, çakışan tarihlerde iki kez rezerve edilemez.** Bu kural yalnızca uygulama kodunda değil, **veritabanı seviyesinde (TRIGGER + kontrol prosedürü)** uygulanır. Trigger'ın fırlattığı `SQLSTATE '45000'` hatası Spring tarafında yakalanır ve `409 Conflict` olarak döndürülür.
-   Çakışma koşulu: `yeniGiris < mevcutCikis AND yeniCikis > mevcutGiris`
-2. **Oda fiyatı sezona göre değişir.** Toplam tutar = *her gecenin sezon fiyatının toplamı* + ek hizmetler.
-3. **Check-out tek bir transaction içinde** yapılır; herhangi bir adım başarısız olursa `ROLLBACK`. Servis katmanında `@Transactional` ile sarmalanır, veritabanı tarafında `sp_checkout` prosedürü ile çağrılır.
+1. **Aynı oda, çakışan tarihlerde iki kez rezerve edilemez.** Kural **veritabanı seviyesinde** trigger ile uygulanır. Trigger'ın fırlattığı `SQLSTATE '45000'` hatası backend'de yakalanır ve trigger'ın kendi mesajıyla `409 Conflict` olarak döndürülür.
+   Çakışma koşulu: `yeniGiris < mevcutCikis AND yeniCikis > mevcutGiris` (iptal edilen rezervasyonlar sayılmaz).
+   Aynı anda gelen iki rezervasyonun ikisinin birden kabul edilmesini önlemek için trigger ilgili odayı `FOR UPDATE` ile kilitler.
+2. **Oda kapasitesi aşılamaz.** Kişi sayısı oda tipinin kapasitesinden fazlaysa trigger reddeder.
+3. **Oda fiyatı sezona göre değişir.** Toplam tutar = *her gecenin sezon fiyatının toplamı* (sezon yoksa temel fiyat) + ek hizmetler.
+4. **Check-out tek bir transaction içinde yapılır.** `sp_checkout` konaklamayı kapatır ve ödemeyi kaydeder; oda durumunu trigger günceller. Herhangi bir adım başarısız olursa `ROLLBACK` yapılır.
 
 ---
 
 ## 🗄 Veritabanı Tasarımı
 
-En az **3NF**'e uygun, **13 tablo**:
+**3NF**'e uygun, **13 tablo**:
 
 | # | Tablo | Açıklama |
 |---|---|---|
-| 1 | `OdaTipi` | Standart/deluxe/suit, kapasite, açıklama, temel fiyat |
+| 1 | `OdaTipi` | Standart / Aile / Suit; kapasite, açıklama, temel fiyat |
 | 2 | `Oda` | Oda numarası, kat, oda tipi, durum (müsait / dolu / temizlikte / bakımda) |
 | 3 | `SezonFiyati` | Oda tipine göre sezon başlangıç-bitiş ve gecelik fiyat |
 | 4 | `Misafir` | Ad, soyad, TC/pasaport, telefon, e-posta, doğum tarihi |
-| 5 | `Kullanici` | Giriş bilgileri, rol (misafir / resepsiyon / yönetici) |
-| 6 | `Personel` | Ad, soyad, görev, işe giriş tarihi |
-| 7 | `Rezervasyon` | Misafir, oda, giriş-çıkış tarihi, kişi sayısı, durum (beklemede / onaylandı / konaklamada / tamamlandı / iptal), oluşturma zamanı |
+| 5 | `Kullanici` | Kullanıcı adı, BCrypt şifre özeti, rol (misafir / resepsiyon / yönetici) |
+| 6 | `Personel` | Ad, soyad, görev, telefon, işe giriş tarihi |
+| 7 | `Rezervasyon` | Misafir, oda, giriş-çıkış tarihi, kişi sayısı, durum, oluşturma zamanı |
 | 8 | `Konaklama` | Check-in / check-out zamanı, işlemi yapan personel |
-| 9 | `EkHizmet` | Kahvaltı, spa, çamaşır, otopark, oda servisi vb. ve birim fiyatı |
-| 10 | `KonaklamaHizmeti` | Konaklama ↔️ ek hizmet (adet, tarih) |
+| 9 | `EkHizmet` | Kahvaltı, havalimanı transferi, SPA, çamaşır ve birim fiyatı |
+| 10 | `KonaklamaHizmeti` | Konaklama ↔ ek hizmet (adet, tarih) |
 | 11 | `Odeme` | Ödeme tutarı, yöntemi, tarihi |
-| 12 | `TemizlikKaydi` | Oda, personel, tarih, durum |
-| 13 | `IslemLog` | Rezervasyon ve ödeme değişiklik günlüğü |
+| 12 | `TemizlikKaydi` | Oda, personel, zaman, not, durum |
+| 13 | `IslemLog` | Rezervasyon ve ödeme değişikliklerinin günlüğü (eski / yeni değer JSON olarak) |
 
-📐 📐 **ER Diyagramı:** [`docs/erdiagramhotel.md`](docs/erdiagramhotel.md)
+- 📐 **ER diyagramı:** [`docs/erdiagramhotel.md`](docs/erdiagramhotel.md)
+- 📄 **Normalizasyon raporu:** [`docs/normalizasyon_raporu.md`](docs/normalizasyon_raporu.md)
 
 ---
 
 ## ⚙️ Veritabanı Nesneleri
 
-### Trigger'lar
-| # | Ad | Görev |
+### Trigger'lar (18 adet) – [`database/triggers.sql`](database/triggers.sql)
+
+| Konu | Trigger'lar | Görev |
 |---|---|---|
-| 1 | `trg_rezervasyon_cakisma` | Çakışan tarihli rezervasyonu `SIGNAL SQLSTATE '45000'` ile engeller (INSERT + UPDATE) |
-| 2 | `trg_konaklama_oda_durum` | Check-in'de oda **dolu**, check-out'ta **temizlikte** olur |
-| 3 | `trg_rezervasyon_log`, `trg_odeme_log` | Rezervasyon ve ödeme değişikliklerini `IslemLog`'a yazar |
+| Çakışma | `trg_rezervasyon_cakisma_onle_insert`, `..._update` | Çakışan tarihli rezervasyonu engeller |
+| Kapasite | `trg_rezervasyon_kapasite_insert`, `..._update` | Kişi sayısı oda kapasitesini aşamaz |
+| Check-in | `trg_konaklama_checkin_kontrol`, `trg_konaklama_checkin_oda_dolu` | Uygun olmayan check-in'i engeller; oda **dolu**, rezervasyon **konaklamada** olur |
+| Check-out | `trg_konaklama_checkout_oda_temizlikte` | Oda **temizlikte**, rezervasyon **tamamlandı** olur |
+| Geri alma | `trg_konaklama_silme_oda_geri_al` | Silinen konaklamada oda ve rezervasyon durumunu geri alır |
+| Temizlik | `trg_temizlik_insert`, `trg_temizlik_update` | Temizlik tamamlanınca oda **müsait** olur |
+| Sezon | `trg_sezon_cakisma_insert`, `..._update` | Aynı oda tipinde sezon tarihleri çakışamaz |
+| Log | `trg_rezervasyon_log_insert/update/delete`, `trg_odeme_log_insert/update/delete` | Her değişikliği `IslemLog`'a yazar |
 
 ### Stored Procedure'ler
-| # | Ad | Görev |
-|---|---|---|
-| 1 | `sp_bos_odalar(giris, cikis, oda_tipi_id)` | Tarih aralığı + oda tipine göre boş odalar |
-| 2 | `sp_konaklama_toplam_tutar(konaklama_id)` | Sezon fiyatları + ek hizmetlerin toplamı |
-| 3 | `sp_aylik_rapor(yil, ay)` | Aylık doluluk oranı ve gelir |
-| 4 | `sp_checkout(konaklama_id, odeme_tutari, yontem)` | Transaction ile check-out (konaklamayı kapat → ödemeyi kaydet → oda durumunu güncelle) |
 
-### View'lar
-| # | Ad | Görev |
+| Ad | Dosya | Görev |
 |---|---|---|
-| 1 | `vw_bugun_giris_cikis` | Bugün giriş ve çıkış yapacak misafirler |
-| 2 | `vw_oda_durum` | Oda bazında güncel durum + son temizlik tarihi |
+| `sp_bos_odalar(giris, cikis, oda_tipi_id)` | [`procedure_bosodalar.sql`](database/procedure_bosodalar.sql) | Tarih aralığı ve oda tipine göre boş odalar |
+| `sp_konaklama_toplam_tutar(konaklama_id)` | [`procedure_sp_konaklama_toplam_tutar.sql`](database/procedure_sp_konaklama_toplam_tutar.sql) | Gece gece sezon fiyatı + ek hizmetler, ödenen ve kalan tutar |
+| `sp_aylik_rapor(yil, ay)` | [`sp_aylik_rapor_procedures.sql`](database/sp_aylik_rapor_procedures.sql) | Aylık doluluk oranı ve gelir |
+| `sp_checkout(konaklama_id, odeme_tutari, yontem)` | [`procedure_sp_checkout.sql`](database/procedure_sp_checkout.sql) | Transaction içinde check-out; hata olursa `ROLLBACK` |
+
+### View'lar – [`database/views.sql`](database/views.sql)
+
+| Ad | Görev |
+|---|---|
+| `vw_bugun_giris_cikis` | Bugün giriş ve çıkış yapacak misafirler |
+| `vw_oda_durum` | Oda bazında güncel durum ve son temizlik zamanı |
 
 ### İndeksler
-- `Rezervasyon(oda_id, giris_tarihi, cikis_tarihi)`
-- `Oda(oda_no)` — UNIQUE
-- `Misafir(email)` — UNIQUE
 
-İndeksli / indekssiz sorgu süresi karşılaştırması raporda yer alacaktır (`EXPLAIN` çıktıları dahil).
+| İndeks | Amaç |
+|---|---|
+| `idx_rezervasyon_oda_tarih (oda_id, giris_tarihi, cikis_tarihi)` | Çakışma kontrolü ve boş oda araması |
+| `uq_oda_no (oda_no)` – UNIQUE | Oda numarasıyla arama |
+| `uq_misafir_email (email)` – UNIQUE | E-postayla arama, tekrar eden kaydı önleme |
+
+**İndeksli / indekssiz karşılaştırma** ([`database/index_test.sql`](database/index_test.sql), 200.000 satırlık test tabloları):
+
+| Sorgu | İndekssiz | İndeksli |
+|---|---|---|
+| Tarih çakışması (oda + tarih aralığı) | 38,7 ms | 0,14 ms |
+| E-postayla misafir arama | 58,8 ms | 0,018 ms |
+| Oda numarasıyla arama | 40,3 ms | 0,016 ms |
 
 ### Örnek Veri
-En az **20 oda, 50 misafir, 200 rezervasyon** → [`database/04_seed.sql`](database/04_seed.sql)
+- [`database/seed.sql`](database/seed.sql): temel veri ve demo hesaplar
+- [`database/seed_buyuk.sql`](database/seed_buyuk.sql): **20 oda, 50 misafir, 215 rezervasyon**
 
 ---
 
 ## 🔌 Backend (Spring Boot REST API)
 
-**Katmanlı mimari:** `Entity → Repository → Service → Controller` (+ `DTO`, `Security`, `Exception` katmanları)
+**Katmanlı mimari:** `Entity → Repository → Service → Controller` (+ `DTO`, `Security`, `Exception`)
 
-| Katman | Sorumluluk | Spring karşılığı |
-|---|---|---|
-| **Entity** | Tabloların JPA modelleri | `@Entity`, `@Table`, `@ManyToOne`, `@OneToMany` |
-| **Repository** | Veri erişimi, stored procedure ve view çağrıları | `JpaRepository`, `@Query(nativeQuery = true)`, `@Procedure`, `JdbcTemplate` |
-| **Service** | İş mantığı, transaction yönetimi | `@Service`, `@Transactional` |
-| **Controller** | REST endpoint'leri, giriş doğrulama | `@RestController`, `@RequestMapping`, `@Valid` |
-| **DTO** | İstek / yanıt nesneleri (Entity dışarı sızdırılmaz) | `record` veya POJO + `jakarta.validation` |
-| **Security** | JWT filtresi, rol kontrolü | `SecurityFilterChain`, `OncePerRequestFilter`, `@PreAuthorize` |
-| **Exception** | Merkezi hata yönetimi | `@RestControllerAdvice`, `@ExceptionHandler` |
+| Katman | Sorumluluk |
+|---|---|
+| **Entity** | 13 tablonun JPA karşılığı |
+| **Repository** | `JpaRepository` ile tablo erişimi |
+| **Service** | İş kuralları, `@Transactional`; prosedür ve view'lar `JdbcTemplate` ile çağrılır |
+| **Controller** | REST adresleri, `@Valid` ile giriş doğrulama |
+| **DTO** | İstek / yanıt nesneleri (`record`) |
+| **Security** | JWT filtresi, rol bazlı yetki (`MISAFIR`, `RESEPSIYON`, `YONETICI`), CORS |
+| **Exception** | `GlobalExceptionHandler`: trigger hatası → 409, doğrulama → 400, yetki → 401/403, bulunamadı → 404 |
 
-- **JWT tabanlı kimlik doğrulama**, **rol bazlı yetkilendirme** (`ROLE_MISAFIR`, `ROLE_RESEPSIYON`, `ROLE_YONETICI`) — `@PreAuthorize("hasRole('RESEPSIYON')")` ile metot seviyesinde
-- Stored procedure ve view'lar **API üzerinden çağrılır** (`CALL sp_...` → `StoredProcedureQuery` / `@Procedure`, `SELECT * FROM vw_...` → native query / `JdbcTemplate`)
-- Trigger hataları (`SQLSTATE 45000`) `GlobalExceptionHandler` içinde yakalanıp anlamlı HTTP yanıtına (`409 Conflict`) çevrilir
-- Şifreler `BCryptPasswordEncoder` ile saklanır
-- GET / POST / PUT / DELETE desteği
+### Adresler
 
-### Örnek Endpoint Planı
-
-| Metot | Endpoint | Rol | Açıklama |
+| Metot | Adres | Rol | Açıklama |
 |---|---|---|---|
 | POST | `/api/auth/register` | herkes | Misafir kaydı |
 | POST | `/api/auth/login` | herkes | Giriş, JWT döner |
-| GET | `/api/odalar/bos?giris=&cikis=&tip=` | misafir+ | `sp_bos_odalar` |
-| POST | `/api/rezervasyonlar` | misafir+ | Rezervasyon oluştur (trigger kontrolü) |
-| DELETE | `/api/rezervasyonlar/{id}` | misafir+ | Rezervasyon iptali |
-| GET | `/api/rezervasyonlar/gecmis` | misafir | Geçmiş konaklamalar |
-| GET | `/api/resepsiyon/bugun` | resepsiyon | `vw_bugun_giris_cikis` |
-| POST | `/api/konaklamalar/checkin` | resepsiyon | Check-in |
-| POST | `/api/konaklamalar/{id}/checkout` | resepsiyon | Transaction'lı check-out (`@Transactional` + `sp_checkout`) |
-| POST | `/api/konaklamalar/{id}/hizmet` | resepsiyon | Ek hizmet ekle |
-| POST | `/api/odemeler` | resepsiyon | Ödeme al |
-| GET | `/api/odalar/durum` | resepsiyon+ | `vw_oda_durum` |
-| CRUD | `/api/yonetici/odalar`, `/oda-tipleri`, `/sezon-fiyatlari`, `/ek-hizmetler`, `/personel` | yonetici | Yönetim paneli |
-| GET | `/api/yonetici/rapor?yil=&ay=` | yonetici | `sp_aylik_rapor` |
+| GET | `/api/odalar/bos?giris=&cikis=&odaTipiId=` | giriş yapmış | Boş odalar (`sp_bos_odalar`) |
+| POST | `/api/rezervasyonlar` | misafir | Rezervasyon oluştur (çakışma ve kapasite trigger'ları) |
+| GET | `/api/rezervasyonlar/benim` | misafir | Rezervasyon geçmişi |
+| POST | `/api/rezervasyonlar/{id}/iptal` | misafir | Rezervasyon iptali |
+| GET | `/api/resepsiyon/bugun` | resepsiyon | Günlük giriş/çıkış (`vw_bugun_giris_cikis`) |
+| GET | `/api/resepsiyon/oda-durumu` | resepsiyon | Oda durumları (`vw_oda_durum`) |
+| POST | `/api/resepsiyon/konaklamalar` | resepsiyon | Check-in |
+| POST | `/api/resepsiyon/konaklamalar/{id}/hizmetler` | resepsiyon | Ek hizmet ekle |
+| POST | `/api/resepsiyon/konaklamalar/{id}/odemeler` | resepsiyon | Ödeme al |
+| GET | `/api/resepsiyon/konaklamalar/{id}/hesap` | resepsiyon | Hesap (`sp_konaklama_toplam_tutar`) |
+| POST | `/api/resepsiyon/konaklamalar/{id}/checkout` | resepsiyon | Check-out (`sp_checkout`, ROLLBACK) |
+| GET | `/api/resepsiyon/temizlik/bekleyen` | resepsiyon | Bekleyen temizlikler |
+| POST | `/api/resepsiyon/temizlik` | resepsiyon | Temizlik kaydı |
+| POST | `/api/resepsiyon/temizlik/{id}/tamamla` | resepsiyon | Temizliği tamamla (trigger odayı müsait yapar) |
+| GET, POST, PUT, DELETE | `/api/yonetici/oda-tipleri`, `/odalar`, `/sezon-fiyatlari`, `/ek-hizmetler`, `/personel` | yönetici | Yönetim (CRUD) |
+| GET | `/api/yonetici/rapor/aylik?yil=&ay=` | yönetici | Aylık rapor (`sp_aylik_rapor`) |
+| GET | `/api/yonetici/islem-loglari` | yönetici | Son 50 işlem logu |
+
+`/api/resepsiyon/**` adreslerine yönetici de erişebilir.
 
 ---
 
 ## 🖥 Frontend
 
-- **Misafir:** kayıt/giriş, boş oda arama, rezervasyon yapma/iptal, geçmiş konaklamalar
-- **Resepsiyon:** günlük giriş/çıkış listesi, check-in / check-out, ek hizmet, ödeme
-- **Yönetici:** oda, oda tipi, sezon fiyatı, ek hizmet, personel CRUD + aylık rapor
+| Sayfa | İçerik |
+|---|---|
+| `index.html` | Yakamoz Otel ana sayfası: fotoğraf slaytları, oda tipleri, ek hizmetler |
+| `giris.html` | Giriş; role göre ilgili panele yönlendirir |
+| `kayit.html` | Yeni misafir kaydı |
+| `misafir.html` | Boş oda arama, rezervasyon yapma, Rezervasyonlarım ve iptal |
+| `resepsiyon.html` | Günlük giriş/çıkış, oda durumları, check-in, ek hizmet, ödeme, hesap, check-out, temizlik |
+| `yonetici.html` | Aylık rapor; oda tipi, oda, sezon fiyatı, ek hizmet ve personel yönetimi; işlem logları |
 
-> Frontend, Spring Boot API'sine çağrı yapacağı için backend'de CORS yapılandırması (`WebMvcConfigurer` veya `CorsConfigurationSource`) yer alır.
+Ortak kod `frontend/js/api.js` içindedir (istek gönderme, token saklama, rol kontrolü).
 
 ---
 
 ## 📁 Klasör Yapısı
 
 ```
-otel-yonetim-sistemi/
+hotel-reservation-system-database/
 ├── README.md
 ├── database/
-│   ├── 01_schema.sql          # Tablolar (DDL)
-│   ├── 02_triggers.sql
-│   ├── 03_procedures_views.sql
-│   ├── 04_seed.sql            # Örnek veri
-│   └── 05_index_test.sql      # İndeks karşılaştırması
+│   ├── hotel_schema.sql                          # 13 tablo, kısıtlar, indeksler
+│   ├── triggers.sql                              # 18 trigger
+│   ├── procedure_bosodalar.sql
+│   ├── procedure_sp_konaklama_toplam_tutar.sql
+│   ├── sp_aylik_rapor_procedures.sql
+│   ├── procedure_sp_checkout.sql
+│   ├── views.sql
+│   ├── seed.sql                                  # temel veri ve demo hesaplar
+│   ├── seed_buyuk.sql                            # 20 oda, 50 misafir, 215 rezervasyon
+│   └── index_test.sql                            # indeks karşılaştırması
 ├── backend/
 │   ├── pom.xml
-│   ├── mvnw / mvnw.cmd
+│   ├── mvnw, mvnw.cmd
 │   └── src/
-│       ├── main/
-│       │   ├── java/com/otel/yonetim/
-│       │   │   ├── OtelYonetimApplication.java
-│       │   │   ├── config/        # CORS, OpenAPI (Swagger) ayarları
-│       │   │   ├── entity/        # JPA Entity (Oda, Rezervasyon, ...)
-│       │   │   ├── dto/           # İstek / yanıt nesneleri
-│       │   │   ├── repository/    # JpaRepository, SP / view çağrıları
-│       │   │   ├── service/       # İş mantığı, @Transactional
-│       │   │   ├── controller/    # REST controller'lar
-│       │   │   ├── security/      # JWT filtresi, SecurityConfig, rol kontrolü
-│       │   │   └── exception/     # GlobalExceptionHandler, özel hata sınıfları
-│       │   └── resources/
-│       │       ├── application.yml
-│       │       └── application-example.yml
-│       └── test/java/com/otel/yonetim/   # JUnit 5 + MockMvc testleri
+│       ├── main/java/com/grup21/otel/
+│       │   ├── OtelApplication.java
+│       │   ├── config/        # JPA ve Swagger (OpenAPI) ayarları
+│       │   ├── entity/        # 13 JPA entity
+│       │   ├── repository/
+│       │   ├── dto/
+│       │   ├── service/
+│       │   ├── controller/
+│       │   ├── security/      # JwtService, JwtAuthFilter, SecurityConfig
+│       │   └── exception/     # GlobalExceptionHandler
+│       ├── main/resources/
+│       │   └── application-example.properties
+│       └── test/java/com/grup21/otel/            # 37 JUnit testi
 ├── frontend/
-├── docs/
-│   ├── er-diyagrami.png
-│   ├── rapor.pdf
-│   └── postman_collection.json
-└── .gitignore
+│   ├── index.html, giris.html, kayit.html
+│   ├── misafir.html, resepsiyon.html, yonetici.html
+│   ├── css/style.css
+│   ├── js/api.js, misafir.js, yonetici.js
+│   └── img/
+└── docs/
+    ├── erdiagramhotel.md
+    ├── normalizasyon_raporu.md
+    └── otel_api.postman_collection.json
 ```
+
+> `hastane.diagram.pdf`, dersin ayrı bir ödevi olan hastane ER diyagramıdır.
 
 ---
 
 ## 🚀 Kurulum
 
 ### Gereksinimler
-- JDK 17+
-- Maven 3.9+ (veya projedeki Maven Wrapper: `./mvnw`)
-- MySQL 8+
+- JDK 21
+- MySQL 8
+- Maven gerekmez; projedeki Maven Wrapper (`./mvnw`) kullanılır.
+- Frontend için VS Code ve **Live Server** eklentisi
 
-### Adımlar
+### 1. Veritabanı
+Dosyaları **bu sırayla** çalıştırın (MySQL Workbench'te açıp çalıştırabilir ya da terminali kullanabilirsiniz):
 
 ```bash
-# 1. Depoyu klonla
-git clone <repo-url>
-cd otel-yonetim-sistemi
-
-# 2. Veritabanını oluştur
 mysql -u root -p < database/hotel_schema.sql
 mysql -u root -p < database/triggers.sql
 mysql -u root -p < database/procedure_bosodalar.sql
@@ -214,57 +248,57 @@ mysql -u root -p < database/sp_aylik_rapor_procedures.sql
 mysql -u root -p < database/procedure_sp_checkout.sql
 mysql -u root -p < database/views.sql
 mysql -u root -p < database/seed.sql
+mysql -u root -p < database/seed_buyuk.sql
+```
 
-# 3. Backend (Spring Boot)
+Veritabanının adı `otel_rezervasyon`'dur. Denemelerden sonra veriyi sıfırlamak için `seed.sql` ve `seed_buyuk.sql` dosyalarını yeniden çalıştırmanız yeterlidir.
+
+### 2. Backend
+
+```bash
 cd backend
-cp src/main/resources/application-example.yml src/main/resources/application.yml
-# application.yml içindeki DB bilgilerini ve jwt.secret değerini düzenle
-./mvnw spring-boot:run
+cp src/main/resources/application-example.properties src/main/resources/application.properties
 ```
 
-**`application-example.yml`**
-```yaml
-server:
-  port: 8080
+`application.properties` içinde iki değeri değiştirin:
+- `MYSQL_SIFREN` → kendi MySQL şifreniz
+- `JWT_ANAHTARI` → en az 32 karakterlik rastgele bir anahtar (örneğin `openssl rand -base64 48` çıktısı)
 
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/otel_rezervasyon?useSSL=false&serverTimezone=Europe/Istanbul&characterEncoding=UTF-8
-    username: root
-    password: ""
-    driver-class-name: com.mysql.cj.jdbc.Driver
-  jpa:
-    hibernate:
-      ddl-auto: validate      # Şema SQL betikleriyle yönetilir, Hibernate dokunmaz
-    show-sql: false
-    open-in-view: false
+> ⚠️ `application.properties` `.gitignore` içindedir; şifre ve anahtar depoya **girmez**. Depoda yalnızca `application-example.properties` bulunur.
 
-jwt:
-  secret: degistir_beni_en_az_32_karakterlik_gizli_anahtar
-  expiration-ms: 86400000     # 1 gün
-
-springdoc:
-  swagger-ui:
-    path: /api-docs
+```bash
+./mvnw spring-boot:run     # sunucuyu başlatır (http://localhost:8080)
+./mvnw test                # 37 testi çalıştırır
 ```
 
-> ⚠️ `application.yml` gizli bilgiler içerdiği için `.gitignore`'a eklenmelidir; depoya yalnızca `application-example.yml` konur.
+- **Swagger:** http://localhost:8080/swagger-ui.html (sağ üstteki **Authorize** düğmesine login'den alınan token yapıştırılır)
+- **Postman:** `docs/otel_api.postman_collection.json` dosyasını Import edin; klasörleri sırayla çalıştırın.
 
-Swagger arayüzü: `http://localhost:8080/api-docs`
+### 3. Frontend
+VS Code'da `frontend/index.html` dosyasına sağ tıklayın → **Open with Live Server**. Sayfa `http://127.0.0.1:5500` adresinde açılır. Backend yalnızca bu adrese izin verir (CORS), bu yüzden dosyayı çift tıklayarak açmayın.
 
-Testleri çalıştırmak için: `./mvnw test`
+### Demo Hesaplar
+Hepsinin şifresi: **`demo1234`**
+
+| Kullanıcı adı | Rol |
+|---|---|
+| `nur_misafir`, `sahil_misafir`, `furkan_misafir` | Misafir |
+| `sefa_resepsiyon` | Resepsiyon |
+| `hayrunnisa_yonetici` | Yönetici |
 
 ---
 
 ## 🧪 Test ve Teslim Edilecekler
 
-- [ ] Postman / Swagger koleksiyonu
-- [ ] Tanıtım videosu (YouTube) — şunlar gösterilecek:
-  - [ ] Çakışan rezervasyon denemesi (trigger hatası → `409 Conflict`)
+- [x] 37 JUnit testi (rezervasyon, çakışma, kapasite, check-in/out, ROLLBACK, yönetici, temizlik, JWT)
+- [x] Postman koleksiyonu ve JWT destekli Swagger
+- [x] SQL betikleri (tablolar, trigger'lar, prosedürler, view'lar, örnek veri, indeks testi)
+- [x] ER diyagramı ve normalizasyon raporu
+- [ ] Rapor (ER, normalizasyon, test senaryoları, indeks karşılaştırması) – `docs/rapor.pdf`
+- [ ] Tanıtım videosu (YouTube):
+  - [ ] Çakışan rezervasyon denemesi (trigger → `409 Conflict`)
   - [ ] Başarısız check-out'ta ROLLBACK
-  - [ ] Trigger'ların çalışması (oda durumu, IslemLog)
-- [ ] SQL betiği (tablolar + trigger + prosedür + view + örnek veri)
-- [ ] Rapor (ER diyagramı, normalizasyon, test senaryoları, indeks karşılaştırması)
+  - [ ] Trigger'ların çalışması (oda durumu, temizlik, IslemLog)
 
 **Video bağlantısı:** _eklenecek_
 
@@ -272,24 +306,30 @@ Testleri çalıştırmak için: `./mvnw test`
 
 ## 📋 İlerleme Durumu
 
-- [x] Repo açıldı
-- [x] hknaydin collaborator olarak davet edildi
-- [x] ER diyagramı
-- [ ] Tablo DDL'leri
-- [ ] Trigger'lar
-- [ ] Stored procedure'ler
-- [ ] View'lar
-- [ ] Transaction (check-out)
-- [ ] İndeksleme + süre karşılaştırması
-- [ ] Örnek veri (20 oda / 50 misafir / 200 rezervasyon)
-- [ ] Backend (Spring Boot: Entity → Repository → Service → Controller + Spring Security JWT + roller)
-- [ ] Frontend (misafir / resepsiyon / yönetici)
-- [ ] Rapor ve video
+- [x] Repo açıldı, hknaydin collaborator olarak eklendi
+- [x] ER diyagramı ve normalizasyon
+- [x] Tablo DDL'leri (13 tablo)
+- [x] Trigger'lar (18 adet)
+- [x] Stored procedure'ler (4 adet)
+- [x] View'lar (2 adet)
+- [x] Transaction (check-out, ROLLBACK)
+- [x] İndeksleme ve süre karşılaştırması
+- [x] Örnek veri (20 oda / 50 misafir / 215 rezervasyon)
+- [x] Backend (Entity → Repository → Service → Controller, JWT, roller)
+- [x] Frontend (ana sayfa, giriş/kayıt, misafir, resepsiyon, yönetici)
+- [ ] Rapor
+- [ ] Video
 
-### ⭐ Ek Puan (+10) — opsiyonel
-- [ ] E-posta bildirimi (Spring Mail / `JavaMailSender`)
+### ⭐ Ek Puan (+10) – isteğe bağlı
+- [ ] E-posta bildirimi
 - [ ] Çoklu otel desteği
 - [ ] Raporların grafikle gösterimi
+
+---
+
+## 🖼 Görseller
+
+Ana sayfadaki fotoğraflar yalnızca ders projesinde tanıtım amacıyla kullanılmıştır.
 
 ---
 
