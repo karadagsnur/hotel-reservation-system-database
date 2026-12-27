@@ -64,7 +64,7 @@ Artık anahtar olmayan sütunlar arasındaki geçişli bağımlılıklar ayıkla
 **Ek ayrımlar:**
 
 - **Rezervasyon ve Konaklama ayrı tablolardır.** Rezervasyon ileriye dönük bir niyettir (planlanan tarihler), Konaklama gerçekleşen olaydır (gerçek check-in/check-out zamanı). Her rezervasyon konaklamaya dönüşmez (iptal, gelmeme), bu yüzden tek tabloda birleştirilirse çok sayıda boş (NULL) alan oluşur.
-- **Kullanici ayrı tablodur.** Giriş bilgisi (şifre, rol) ile kişi bilgisi (ad, TC, telefon) farklı varlıklardır. Kullanici yalnızca bir Misafir ya da bir Personel kaydına bağlanır; kişi bilgisi iki yerde tutulmaz.
+- **Kullanici ayrı tablodur.** Giriş bilgisi (şifre, rol) ile kişi bilgisi (ad, TC, telefon) farklı varlıklardır. Kullanici yalnızca bir Misafir ya da bir Personel kaydına bağlanır; kişi bilgisi iki yerde tutulmaz. Misafir rolündeki kullanıcının yalnızca misafir_id'ye, personel rolündekinin yalnızca personel_id'ye bağlanması ck_kullanici_rol_baglanti CHECK kısıtıyla zorunlu kılınır.
 
 ## 6. Tablo tablo bağımlılık kontrolü
 
@@ -93,8 +93,9 @@ Bölüm 7'de açıklanan bilinçli istisnalar dışında, anahtar olmayan her s�
 3. **IslemLog'daki JSON alanları.** eski_deger ve yeni_deger değişiklik öncesi/sonrası satırın görüntüsünü tutan bir denetim (audit) kaydıdır. Bir günlük tablosu, kaynak tablo silinse bile geçmişi koruması gerektiği için bilerek hiçbir tabloya yabancı anahtarla bağlanmaz.
 4. **Kullanıcı adı ile misafir e-postası ayrı alanlardır.** Misafir.email bir iletişim bilgisidir, Kullanici.kullanici_adi giriş kimliğidir. API kayıt sırasında kullanıcı adını e-posta ile aynı değerle doldurabilir ama iki sütun farklı bir olguyu temsil eder.
 5. **Ek hizmet fiyatı geçmişi.** KonaklamaHizmeti'nde o günkü fiyat saklanmıyor, bu yüzden EkHizmet.birim_fiyat sonradan değişirse eski konaklamaların tutarı da değişir. İhtiyaç olursa KonaklamaHizmeti'ne uygulanan_fiyat sütunu eklenebilir. Bu sütun 3NF'yi bozmaz, çünkü değer yalnızca hizmete değil o günkü satışa bağlıdır.
-6. **Normalizasyonla çözülemeyen kurallar.** İki rezervasyonun tarih çakışması ve aynı oda tipi için sezon aralıklarının çakışması şema yapısıyla ifade edilemez. Bunlar iş kuralıdır ve trigger'lar ile (trg_rezervasyon_cakisma_onle_insert / _update ve trg_sezon_cakisma_insert / _update) veritabanı seviyesinde korunur.
+6. **Normalizasyonla çözülemeyen kurallar.** İki rezervasyonun tarih çakışması ve aynı oda tipi için sezon aralıklarının çakışması şema yapısıyla ifade edilemez. Bunlar iş kuralıdır ve trigger'lar ile (trg_rezervasyon_cakisma_onle_insert / _update ve trg_sezon_cakisma_insert / _update) veritabanı seviyesinde korunur. Benzer şekilde, kişi sayısının oda kapasitesini aşmaması kuralı iki tabloya (Rezervasyon.kisi_sayisi ve OdaTipi.kapasite) bakmayı gerektirdiği için CHECK kısıtıyla yazılamaz; trg_rezervasyon_kapasite_insert / _update trigger'larıyla korunur.
 7. **Konaklama.durum bilinçli bir tekrardır.** Çıkış zamanı boşsa konaklama devam ediyor, doluysa tamamlanmış demektir; yani durum, checkout_zamani sütunundan da anlaşılabilir. Sorguları kolaylaştırmak için ayrıca tutulur. İkisinin çelişmesi ck_konaklama_durum CHECK kısıtıyla engellenir.
+8. **Rezervasyon.durum kısmen türetilmiş bir değerdir.** "konaklamada" ve "tamamlandi" durumları Konaklama tablosundan da anlaşılabilir. Misafir ekranında rezervasyonları hızlı listelemek için ayrıca tutulur ve check-in / check-out trigger'ları (trg_konaklama_checkin_oda_dolu, trg_konaklama_checkout_oda_temizlikte) tarafından otomatik güncellenir; elle değiştirilmesi gerekmez.
 
 ## 8. Sonuç
 
