@@ -82,6 +82,11 @@ public class RezervasyonService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Bu rezervasyon iptal edilemez. Su anki durum: " + rezervasyon.getDurum());
         }
+                // Giris tarihi gecmis rezervasyon iptal edilemez
+        if (rezervasyon.getGirisTarihi().isBefore(LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Giris tarihi gecmis bir rezervasyon iptal edilemez.");
+        }
 
         rezervasyon.setDurum("iptal");
         rezervasyonRepository.saveAndFlush(rezervasyon);
