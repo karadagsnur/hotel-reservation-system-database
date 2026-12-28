@@ -295,13 +295,13 @@ Hepsinin şifresi: **`demo1234`**
 - [x] Postman koleksiyonu ve JWT destekli Swagger
 - [x] SQL betikleri (tablolar, trigger'lar, prosedürler, view'lar, örnek veri, indeks testi)
 - [x] ER diyagramı ve normalizasyon raporu
-- [ ] Rapor (ER, normalizasyon, test senaryoları, indeks karşılaştırması) – `docs/rapor.pdf`
-- [ ] Tanıtım videosu (YouTube):
-  - [ ] Çakışan rezervasyon denemesi (trigger → `409 Conflict`)
-  - [ ] Başarısız check-out'ta ROLLBACK
-  - [ ] Trigger'ların çalışması (oda durumu, temizlik, IslemLog)
+- [x] Rapor (ER, normalizasyon, test senaryoları, indeks karşılaştırması) – [`docs/rapor.pdf`](docs/rapor.pdf)
+- [x] Tanıtım videosu (YouTube):
+  - [x] Çakışan rezervasyon denemesi (trigger → `409 Conflict`)
+  - [x] Başarısız check-out'ta ROLLBACK
+  - [x] Trigger'ların çalışması (oda durumu, temizlik, IslemLog)
 
-**Video bağlantısı:** _eklenecek_
+**Video bağlantısı:** https://youtu.be/n42KV2z_4FQ
 
 ---
 
@@ -318,8 +318,8 @@ Hepsinin şifresi: **`demo1234`**
 - [x] Örnek veri (20 oda / 50 misafir / 215 rezervasyon)
 - [x] Backend (Entity → Repository → Service → Controller, JWT, roller)
 - [x] Frontend (ana sayfa, giriş/kayıt, misafir, resepsiyon, yönetici)
-- [ ] Rapor
-- [ ] Video
+- [x] Rapor
+- [x] Video
 
 ### ⭐ Ek Puan (+10) – isteğe bağlı
 - [ ] E-posta bildirimi
