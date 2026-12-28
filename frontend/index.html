@@ -128,6 +128,16 @@
         @media (max-width: 800px) {
             .karsilama h1 { font-size: 2.2rem; }
         }
+                /* Buyuk ekranlarda (tam ekran) yazilar da ekranla birlikte buyusun */
+        .karsilama-icerik, .slayt-alt { max-width: min(92vw, 2000px); }
+        .karsilama h1 { font-size: clamp(3.4rem, 5.4vw, 8.5rem); max-width: 16em; }
+        .karsilama p { font-size: clamp(1.15rem, 1.6vw, 2.3rem); max-width: 34em; }
+        .karsilama .btn { font-size: clamp(1.05rem, 1.4vw, 1.9rem); padding: 0.9em 1.8em; }
+        .slayt-adi { font-size: clamp(1.6rem, 2.2vw, 3.2rem); }
+        .ust-menu a { font-size: clamp(1rem, 1.3vw, 1.8rem); margin-left: 1.6em; }
+        .logo-ad { font-size: clamp(2.1rem, 2.9vw, 4.2rem); }
+        .logo-alt { font-size: clamp(0.68rem, 0.9vw, 1.3rem); }
+        .logo-ay { width: clamp(38px, 3.2vw, 76px); height: clamp(38px, 3.2vw, 76px); }
     </style>
 </head>
 <body>
